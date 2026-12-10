@@ -369,26 +369,28 @@
   opacity: 0;
   transition: opacity 350ms ease 380ms;
 }
-.d-bariyer .post {
+.d-bariyer .pivot {
+  /* kolun döndüğü tek nokta */
   position: absolute;
-  z-index: 2;
-  left: 4vw;
-  top: calc(50% - 20px);
-  width: 64px;
-  height: calc(50% + 20px);
-  border-radius: 8px 8px 0 0;
-  background: linear-gradient(90deg, #e5b400, #ffd23f 50%, #e5b400);
-  transition: opacity 250ms;
+  z-index: 4;
+  left: calc(6vw - 13px);
+  top: calc(50% - 13px);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #9aa3ab, #2b3036 70%);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.5);
+  transition: opacity 150ms;
 }
-.d-bariyer.is-open .post {
+.d-bariyer.is-open .pivot {
   opacity: 0;
-  transition: opacity 200ms 400ms;
+  transition: opacity 150ms 450ms;
 }
 .d-bariyer .boom {
   z-index: 3;
-  left: calc(4vw + 32px);
-  top: calc(50% - 4px);
-  width: 90vw;
+  left: 6vw;
+  top: calc(50% - 13px);
+  width: 92vw;
   height: 26px;
   border-radius: 13px;
   transform-origin: 0 50%;
