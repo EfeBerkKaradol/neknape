@@ -7,7 +7,7 @@
 
 .door-ov {
   --close: 280ms;
-  --open: 700ms;
+  --open: 600ms;
   --ease-open: cubic-bezier(0.55, 0, 0.25, 1);
   position: fixed;
   inset: 0;
@@ -51,7 +51,8 @@
 .d-seksiyonel,
 .d-endustriyel {
   perspective: 1300px;
-  perspective-origin: 50% 70%;
+  /* bakış noktası en üstte: tavana kıvrılan paneller ekran dışında kalır, kapı yukarıda kaybolur */
+  perspective-origin: 50% 0%;
 }
 .door-ov .chain {
   position: absolute;
@@ -198,7 +199,7 @@
   background: repeating-linear-gradient(to bottom, #c9cfd5 0 13px, #98a1aa 13px 15px, #e6e9ec 15px 16px);
 }
 .d-panjur {
-  --open: 650ms;
+  --open: 550ms;
 }
 .d-panjur .lintel {
   background: linear-gradient(#f4f5f6, #d6dadf);
@@ -208,7 +209,7 @@
   background: repeating-linear-gradient(to bottom, #fbfbfc 0 22px, #d5d9de 22px 24px, #ffffff 24px 25px);
 }
 .d-hizli-pvc {
-  --open: 420ms;
+  --open: 400ms;
   --ease-open: cubic-bezier(0.7, 0, 0.15, 1);
 }
 .d-hizli-pvc .leaf {
@@ -227,7 +228,7 @@
 /* ---------- Sürgülü kapılar: cam (fotoselli) ve hangar ---------- */
 .d-surgulu-cam,
 .d-hangar {
-  --open: 650ms;
+  --open: 550ms;
 }
 .d-surgulu-cam .leaf,
 .d-hangar .leaf {
@@ -262,7 +263,7 @@
   background: linear-gradient(#b4bcc4, #8a939b);
 }
 .d-hangar {
-  --open: 800ms;
+  --open: 650ms;
 }
 .d-hangar .leaf {
   background:
@@ -279,7 +280,7 @@
 .d-bahce,
 .d-yangin,
 .d-yangin-tek {
-  --open: 750ms;
+  --open: 600ms;
 }
 .d-bahce .leaf,
 .d-yangin .leaf,
@@ -358,7 +359,7 @@
 
 /* ---------- Bariyer ---------- */
 .d-bariyer {
-  --open: 800ms;
+  --open: 700ms;
 }
 .d-bariyer .bg {
   inset: 0;
@@ -402,7 +403,7 @@
 
 /* ---------- Road blocker: blok zemine iner ---------- */
 .d-road-blocker {
-  --open: 550ms;
+  --open: 500ms;
   --ease-open: cubic-bezier(0.6, 0, 0.9, 0.5);
 }
 .d-road-blocker .leaf {

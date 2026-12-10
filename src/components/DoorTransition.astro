@@ -1,20 +1,20 @@
 ---
 // <body>'nin en başına konur. Senkron çalışır ki yeni sayfa ilk boyandığında kapı zaten kapalı görünsün.
-// Akış: data-door'lu bir linke tıklanınca kapı hızla kapanır, sayfa değişir, yeni sayfada kapı açılır.
+// Akış: data-door'lu bir linke tıklanınca sayfa hemen değişir; yeni sayfa kapalı kapının arkasında açılır,
+// kapı hızla aşağıdan yukarı (ya da türüne göre yana) açılır ve en sonda kaybolur.
 ---
 
 <script is:inline>
   (function () {
     var KEY = 'neknape-door';
-    var CLOSE_MS = 280;
     // Ray üzerinde panel panel hareket eden seksiyonel kapılar (JS ile canlandırılır).
     var CHAIN = {
-      seksiyonel: { panels: 5, open: 1000, close: 380 },
-      endustriyel: { panels: 6, open: 1150, close: 400 },
+      seksiyonel: { panels: 5, open: 750 },
+      endustriyel: { panels: 6, open: 800 },
     };
     var OPEN_MS = {
-      seksiyonel: 1000, endustriyel: 1150, kepenk: 700, panjur: 650, 'hizli-pvc': 420, 'surgulu-cam': 650,
-      hangar: 800, bahce: 750, yangin: 750, 'yangin-tek': 750, bariyer: 850, 'road-blocker': 550,
+      seksiyonel: 750, endustriyel: 800, kepenk: 600, panjur: 550, 'hizli-pvc': 400, 'surgulu-cam': 550,
+      hangar: 650, bahce: 600, yangin: 600, 'yangin-tek': 600, bariyer: 750, 'road-blocker': 500,
     };
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -115,10 +115,9 @@
       }
     }
 
-    function openDistance(ov) {
-      var n = ov.querySelectorAll('.panel').length;
-      var h = window.innerHeight / n;
-      return window.innerHeight + h * 0.85 * (Math.PI / 2) + h * 0.6;
+    function openDistance() {
+      // son panelin alt kenarı ekranın üstünü geçince kapı tamamen açılmış sayılır
+      return window.innerHeight;
     }
 
     function runChain(ov, from, to, dur, done) {
@@ -140,9 +139,7 @@
       if (CHAIN[type]) {
         placeChain(ov, 0, 0);
         runChain(ov, 0, openDistance(ov), CHAIN[type].open, function () {
-          ov.style.transition = 'opacity 180ms ease';
-          ov.style.opacity = '0';
-          setTimeout(function () { ov.remove(); }, 200);
+          ov.remove();
         });
         return;
       }
@@ -153,20 +150,7 @@
       });
       setTimeout(function () {
         ov.remove();
-      }, OPEN_MS[type] + 300);
-    }
-
-    function closeDoor(ov, type, then) {
-      if (CHAIN[type]) {
-        var d = openDistance(ov);
-        placeChain(ov, d, 0);
-        runChain(ov, d, 0, CHAIN[type].close, then);
-        return;
-      }
-      ov.classList.add('is-open');
-      ov.getBoundingClientRect();
-      ov.classList.remove('is-open');
-      setTimeout(then, CLOSE_MS);
+      }, OPEN_MS[type] + 50);
     }
 
     // 1) Yeni sayfa: kapı kapalı başlar, sonra açılır.
@@ -184,22 +168,16 @@
       }
     } catch (e) {}
 
-    // 2) Mevcut sayfa: tıklamada kapı kapanır, sonra yönlenir.
+    // 2) Tıklamada sadece hangi kapının açılacağını not et; yönlendirme normal şekilde olur.
     document.addEventListener('click', function (e) {
       var a = e.target.closest && e.target.closest('a[data-door]');
       if (!a || reduce || e.defaultPrevented || e.button !== 0) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
       var type = a.getAttribute('data-door');
       if (!OPEN_MS[type]) return;
-      e.preventDefault();
       try {
         sessionStorage.setItem(KEY, JSON.stringify({ type: type, path: new URL(a.href).pathname, t: Date.now() }));
       } catch (err) {}
-      var ov = build(type);
-      document.body.appendChild(ov);
-      closeDoor(ov, type, function () {
-        location.href = a.href;
-      });
     });
 
     // Geri tuşuyla önbellekten dönülürse kapalı kalan kapıyı temizle.
