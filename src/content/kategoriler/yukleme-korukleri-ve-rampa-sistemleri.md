@@ -1,7 +1,7 @@
 ---
 title: Yükleme Körükleri ve Rampa Sistemleri
 order: 100
-door: seksiyonel
+door: endustriyel
 ---
 
 <!-- TODO: Yükleme Körükleri ve Rampa Sistemleri açıklaması -->

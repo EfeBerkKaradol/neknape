@@ -1,7 +1,8 @@
 // Ürün kartına tıklanınca oynayan kapı geçişlerinin türleri.
 // Görünüm: src/styles/doors.css, davranış: src/components/DoorTransition.astro
 export const doorTypes = [
-  'seksiyonel', // garaj / endüstriyel seksiyonel kapı: paneller yukarı kalkar
+  'seksiyonel', // garaj kapısı: paneller ray üzerinde yukarı ve tavana kıvrılır
+  'endustriyel', // endüstriyel seksiyonel kapı: pencere sıralı, kalın paneller
   'kepenk', // çelik kepenk: lameller yukarıdaki kutuya sarılır
   'panjur', // beyaz alüminyum panjur
   'hizli-pvc', // hızlı PVC kapı: perde çok hızlı yukarı kalkar

@@ -1,7 +1,7 @@
 ---
 title: Endüstriyel Kapılar
 order: 20
-door: seksiyonel
+door: endustriyel
 ---
 
 <!-- TODO: Endüstriyel Kapılar açıklaması -->

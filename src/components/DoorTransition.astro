@@ -7,8 +7,13 @@
   (function () {
     var KEY = 'neknape-door';
     var CLOSE_MS = 280;
+    // Ray üzerinde panel panel hareket eden seksiyonel kapılar (JS ile canlandırılır).
+    var CHAIN = {
+      seksiyonel: { panels: 5, open: 1000, close: 380 },
+      endustriyel: { panels: 6, open: 1150, close: 400 },
+    };
     var OPEN_MS = {
-      seksiyonel: 700, kepenk: 700, panjur: 650, 'hizli-pvc': 420, 'surgulu-cam': 650,
+      seksiyonel: 1000, endustriyel: 1150, kepenk: 700, panjur: 650, 'hizli-pvc': 420, 'surgulu-cam': 650,
       hangar: 800, bahce: 750, yangin: 750, 'yangin-tek': 750, bariyer: 850, 'road-blocker': 550,
     };
     var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,12 +31,33 @@
       var ov = document.createElement('div');
       ov.className = 'door-ov d-' + type;
       ov.setAttribute('aria-hidden', 'true');
-      if (type === 'seksiyonel') {
+      if (CHAIN[type]) {
+        var cfg = CHAIN[type];
+        var rail = Math.max(14, Math.round(window.innerWidth * 0.018));
+        ov.style.setProperty('--rail', rail + 'px');
         div('lintel', ov);
-        var leaf = div('leaf', ov);
-        for (var i = 0; i < 5; i++) {
-          var p = div('panel', leaf);
-          if (i === 2) div('brand', p).textContent = 'NEKNAPE';
+        div('rail l', ov);
+        div('rail r', ov);
+        var chain = div('chain', ov);
+        var h = window.innerHeight / cfg.panels;
+        for (var i = 0; i < cfg.panels; i++) {
+          var p = div('panel', chain);
+          p.style.height = Math.ceil(h) + 1 + 'px';
+          if (type === 'seksiyonel' && i === 2) div('brand', p).textContent = 'NEKNAPE';
+          if (type === 'endustriyel' && i === 1) {
+            var w = div('windows', p);
+            for (var k = 0; k < 5; k++) div('win', w);
+          }
+          if (type === 'endustriyel' && i === 3) div('label', p).textContent = 'NEKNAPE';
+          if (i < cfg.panels - 1) {
+            ['4%', 'calc(50% - 15px)', 'calc(96% - 30px)'].forEach(function (x) {
+              div('hinge', p).style.left = x;
+            });
+            div('roller', p).style.left = '-' + Math.round(rail * 0.75) + 'px';
+            div('roller', p).style.right = '-' + Math.round(rail * 0.75) + 'px';
+          } else {
+            div('seal', p);
+          }
         }
       } else if (type === 'kepenk' || type === 'panjur' || type === 'hizli-pvc' || type === 'road-blocker') {
         if (type !== 'road-blocker') div('lintel', ov);
@@ -49,6 +75,100 @@
       return ov;
     }
 
+    // Motor hareketi: yumuşak kalkış, sabit hız, yumuşak duruş.
+    function motor(p) {
+      var a = 0.2;
+      if (p <= 0) return 0;
+      if (p >= 1) return 1;
+      if (p < a) return (p * p) / (2 * a * (1 - a));
+      if (p < 1 - a) return (p - a / 2) / (1 - a);
+      return 1 - ((1 - p) * (1 - p)) / (2 * a * (1 - a));
+    }
+
+    // Seksiyonel kapı rayı: önce dikey, sonra R yarıçaplı kıvrım, sonra tavana yatay.
+    // s >= 0: kapı açıklığında (y = s). s < 0: kıvrım ve tavan (sayfanın üstünde, derinliğe doğru).
+    function track(s, R) {
+      if (s >= 0) return { y: s, z: 0 };
+      var a = -s;
+      var arc = (Math.PI / 2) * R;
+      if (a <= arc) {
+        var th = a / R;
+        return { y: -R * Math.sin(th), z: -R + R * Math.cos(th) };
+      }
+      return { y: -R, z: -R - (a - arc) };
+    }
+
+    // u: kapının yukarı kalktığı yol (0 = kapalı). Her panel menteşe noktasından raya oturtulur.
+    function placeChain(ov, u, jitter) {
+      var panels = ov.querySelectorAll('.panel');
+      var n = panels.length;
+      var h = window.innerHeight / n;
+      var R = h * 0.85;
+      for (var i = 0; i < n; i++) {
+        var p1 = track(i * h - u, R);
+        var p2 = track((i + 1) * h - u, R);
+        var ang = Math.atan2(p2.z - p1.z, p2.y - p1.y); // 0 = dik, PI/2 = tavana yatmış
+        var el = panels[i];
+        el.style.transform =
+          'translate3d(' + jitter.toFixed(2) + 'px,' + p1.y.toFixed(2) + 'px,' + p1.z.toFixed(2) + 'px) rotateX(' + ang.toFixed(4) + 'rad)';
+        el.style.setProperty('--shade', (Math.abs(Math.sin(ang)) * 0.55).toFixed(3));
+      }
+    }
+
+    function openDistance(ov) {
+      var n = ov.querySelectorAll('.panel').length;
+      var h = window.innerHeight / n;
+      return window.innerHeight + h * 0.85 * (Math.PI / 2) + h * 0.6;
+    }
+
+    function runChain(ov, from, to, dur, done) {
+      var t0 = null;
+      function frame(now) {
+        if (t0 === null) t0 = now;
+        var p = Math.min(1, (now - t0) / dur);
+        var u = from + (to - from) * motor(p);
+        // motorun hafif titreşimi, hareket sırasında
+        var jitter = p > 0 && p < 1 ? Math.sin(now / 18) * 0.6 : 0;
+        placeChain(ov, u, jitter);
+        if (p < 1) requestAnimationFrame(frame);
+        else if (done) done();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    function openDoor(ov, type) {
+      if (CHAIN[type]) {
+        placeChain(ov, 0, 0);
+        runChain(ov, 0, openDistance(ov), CHAIN[type].open, function () {
+          ov.style.transition = 'opacity 180ms ease';
+          ov.style.opacity = '0';
+          setTimeout(function () { ov.remove(); }, 200);
+        });
+        return;
+      }
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          ov.classList.add('is-open');
+        });
+      });
+      setTimeout(function () {
+        ov.remove();
+      }, OPEN_MS[type] + 300);
+    }
+
+    function closeDoor(ov, type, then) {
+      if (CHAIN[type]) {
+        var d = openDistance(ov);
+        placeChain(ov, d, 0);
+        runChain(ov, d, 0, CHAIN[type].close, then);
+        return;
+      }
+      ov.classList.add('is-open');
+      ov.getBoundingClientRect();
+      ov.classList.remove('is-open');
+      setTimeout(then, CLOSE_MS);
+    }
+
     // 1) Yeni sayfa: kapı kapalı başlar, sonra açılır.
     try {
       var raw = sessionStorage.getItem(KEY);
@@ -58,14 +178,8 @@
         if (!reduce && OPEN_MS[d.type] && Date.now() - d.t < 5000 && norm(d.path) === norm(location.pathname)) {
           var ov = build(d.type);
           document.body.prepend(ov);
-          requestAnimationFrame(function () {
-            requestAnimationFrame(function () {
-              ov.classList.add('is-open');
-            });
-          });
-          setTimeout(function () {
-            ov.remove();
-          }, OPEN_MS[d.type] + 300);
+          if (CHAIN[d.type]) placeChain(ov, 0, 0); // ilk boyamada kapı kapalı görünsün
+          openDoor(ov, d.type);
         }
       }
     } catch (e) {}
@@ -82,13 +196,10 @@
         sessionStorage.setItem(KEY, JSON.stringify({ type: type, path: new URL(a.href).pathname, t: Date.now() }));
       } catch (err) {}
       var ov = build(type);
-      ov.classList.add('is-open');
       document.body.appendChild(ov);
-      ov.getBoundingClientRect();
-      ov.classList.remove('is-open');
-      setTimeout(function () {
+      closeDoor(ov, type, function () {
         location.href = a.href;
-      }, CLOSE_MS);
+      });
     });
 
     // Geri tuşuyla önbellekten dönülürse kapalı kalan kapıyı temizle.
