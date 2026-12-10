@@ -24,7 +24,7 @@ const urunler = (await getCollection('urunler', (u) => u.data.kategori.id === ka
     {
       urunler.length > 0 && (
         <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {urunler.map((u) => <ProductCard href={urunUrl(u)} title={u.data.title} summary={u.data.summary} />)}
+          {urunler.map((u) => <ProductCard href={urunUrl(u)} title={u.data.title} summary={u.data.summary} door={u.data.door ?? kategori.data.door} />)}
         </div>
       )
     }

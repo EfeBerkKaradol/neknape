@@ -1,6 +1,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { doorTypes } from './lib/doors';
 
 // Ürün kategorileri: /urunler/<kategori>
 const kategoriler = defineCollection({
@@ -11,6 +12,8 @@ const kategoriler = defineCollection({
       summary: z.string().optional(),
       order: z.number().default(100),
       cover: image().optional(),
+      // Bu kategoriye tıklanınca oynayacak kapı açılma animasyonu
+      door: z.enum(doorTypes).default('seksiyonel'),
     }),
 });
 
@@ -26,6 +29,8 @@ const urunler = defineCollection({
       summary: z.string().optional(),
       order: z.number().default(100),
       cover: image().optional(),
+      // Boş bırakılırsa kategorinin kapı animasyonu kullanılır
+      door: z.enum(doorTypes).optional(),
     }),
 });
 

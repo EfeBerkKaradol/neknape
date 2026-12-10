@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './doors.css';
 
 /* Tasarım token'ları: renk ve font kararları netleşince burası güncellenecek. */
 @theme {

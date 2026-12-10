@@ -1,0 +1,99 @@
+---
+// <body>'nin en başına konur. Senkron çalışır ki yeni sayfa ilk boyandığında kapı zaten kapalı görünsün.
+// Akış: data-door'lu bir linke tıklanınca kapı hızla kapanır, sayfa değişir, yeni sayfada kapı açılır.
+---
+
+<script is:inline>
+  (function () {
+    var KEY = 'neknape-door';
+    var CLOSE_MS = 280;
+    var OPEN_MS = {
+      seksiyonel: 700, kepenk: 700, panjur: 650, 'hizli-pvc': 420, 'surgulu-cam': 650,
+      hangar: 800, bahce: 750, yangin: 750, 'yangin-tek': 750, bariyer: 850, 'road-blocker': 550,
+    };
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function norm(p) {
+      return p.replace(/\.html$/, '').replace(/\/$/, '') || '/';
+    }
+    function div(cls, parent) {
+      var d = document.createElement('div');
+      d.className = cls;
+      parent.appendChild(d);
+      return d;
+    }
+    function build(type) {
+      var ov = document.createElement('div');
+      ov.className = 'door-ov d-' + type;
+      ov.setAttribute('aria-hidden', 'true');
+      if (type === 'seksiyonel') {
+        div('lintel', ov);
+        var leaf = div('leaf', ov);
+        for (var i = 0; i < 5; i++) {
+          var p = div('panel', leaf);
+          if (i === 2) div('brand', p).textContent = 'NEKNAPE';
+        }
+      } else if (type === 'kepenk' || type === 'panjur' || type === 'hizli-pvc' || type === 'road-blocker') {
+        if (type !== 'road-blocker') div('lintel', ov);
+        div('leaf', ov);
+      } else if (type === 'bariyer') {
+        div('bg', ov);
+        div('post', ov);
+        div('boom', ov);
+      } else {
+        // iki kanatlı tipler (yangin-tek tek kanat kullanır)
+        if (type === 'surgulu-cam' || type === 'hangar') div('lintel', ov);
+        div('leaf l', ov);
+        if (type !== 'yangin-tek') div('leaf r', ov);
+      }
+      return ov;
+    }
+
+    // 1) Yeni sayfa: kapı kapalı başlar, sonra açılır.
+    try {
+      var raw = sessionStorage.getItem(KEY);
+      if (raw) {
+        sessionStorage.removeItem(KEY);
+        var d = JSON.parse(raw);
+        if (!reduce && OPEN_MS[d.type] && Date.now() - d.t < 5000 && norm(d.path) === norm(location.pathname)) {
+          var ov = build(d.type);
+          document.body.prepend(ov);
+          requestAnimationFrame(function () {
+            requestAnimationFrame(function () {
+              ov.classList.add('is-open');
+            });
+          });
+          setTimeout(function () {
+            ov.remove();
+          }, OPEN_MS[d.type] + 300);
+        }
+      }
+    } catch (e) {}
+
+    // 2) Mevcut sayfa: tıklamada kapı kapanır, sonra yönlenir.
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest && e.target.closest('a[data-door]');
+      if (!a || reduce || e.defaultPrevented || e.button !== 0) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target === '_blank') return;
+      var type = a.getAttribute('data-door');
+      if (!OPEN_MS[type]) return;
+      e.preventDefault();
+      try {
+        sessionStorage.setItem(KEY, JSON.stringify({ type: type, path: new URL(a.href).pathname, t: Date.now() }));
+      } catch (err) {}
+      var ov = build(type);
+      ov.classList.add('is-open');
+      document.body.appendChild(ov);
+      ov.getBoundingClientRect();
+      ov.classList.remove('is-open');
+      setTimeout(function () {
+        location.href = a.href;
+      }, CLOSE_MS);
+    });
+
+    // Geri tuşuyla önbellekten dönülürse kapalı kalan kapıyı temizle.
+    window.addEventListener('pageshow', function (e) {
+      if (e.persisted) document.querySelectorAll('.door-ov').forEach(function (n) { n.remove(); });
+    });
+  })();
+</script>

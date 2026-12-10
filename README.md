@@ -52,6 +52,14 @@ order: 10
 Ürün açıklaması burada.
 ```
 
+## Kapı açılma geçişleri
+
+Ürün kartına tıklanınca kapı hızla kapanır, yeni sayfa açılırken de o ürünün kapısı gibi açılır (garaj kapısı yukarı kalkar, fotoselli kapı yana kayar, bariyer kolu kalkar...). Animasyonlar saf CSS ve küçük bir inline script ile çalışır, kütüphane yok.
+
+- Hangi kategoride hangi kapının oynayacağı kategori dosyasındaki `door:` alanında (ör. `door: seksiyonel`). Ürün dosyasına `door:` yazılırsa onu ezer.
+- Türler: `src/lib/doors.ts`, görünüm: `src/styles/doors.css`, davranış: `src/components/DoorTransition.astro`.
+- "Hareketi azalt" tercihi açık olan ziyaretçilerde animasyon oynamaz.
+
 ## URL'ler
 
 Eski sitedeki adresler korunuyor (`/hakkimizda`, `/urunler/...`, `/iletisim`), böylece Google sıralaması kaybolmaz. Eski sitede "Rampa Sistemleri" ürünü `/urunler/yukleme-korukleri-ve-rampa-sistemleri/pompa-sistemleri` adresinde olduğu için o ürünün `slug` alanı elle verildi.

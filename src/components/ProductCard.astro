@@ -1,13 +1,17 @@
 ---
+import type { DoorType } from '@/lib/doors';
+
 interface Props {
   href: string;
   title: string;
   summary?: string;
+  /** Tıklanınca oynayacak kapı açılma animasyonu */
+  door?: DoorType;
 }
-const { href, title, summary } = Astro.props;
+const { href, title, summary, door } = Astro.props;
 ---
 
-<a href={href} class="block rounded-lg border border-slate-200 p-5 transition hover:border-brand-500">
+<a href={href} data-door={door} data-astro-prefetch class="block rounded-lg border border-slate-200 p-5 transition hover:border-brand-500">
   <h3 class="font-semibold">{title}</h3>
   {summary && <p class="mt-1 text-sm text-slate-600">{summary}</p>}
 </a>
