@@ -1,0 +1,31 @@
+---
+import { nav, site } from '@/data/site';
+
+const current = Astro.url.pathname.replace(/\.html$/, '');
+const isActive = (href: string) =>
+  href === '/' ? current === '/' : current.startsWith(href);
+---
+
+<header class="border-b border-slate-200">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4">
+    <a href="/" class="text-lg font-bold">{site.shortName}</a>
+    <nav aria-label="Ana menü">
+      <ul class="flex flex-wrap gap-5 text-sm">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class:list={['hover:text-brand-700', isActive(item.href) && 'font-semibold text-brand-700']}
+                aria-current={isActive(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+    <a href={site.phoneHref} class="hidden text-sm font-semibold sm:block">{site.phone}</a>
+  </div>
+</header>

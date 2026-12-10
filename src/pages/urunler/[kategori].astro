@@ -1,0 +1,32 @@
+---
+import { getCollection, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import { urunUrl } from '@/lib/urls';
+
+export async function getStaticPaths() {
+  const kategoriler = await getCollection('kategoriler');
+  return kategoriler.map((kategori) => ({ params: { kategori: kategori.id }, props: { kategori } }));
+}
+
+const { kategori } = Astro.props as { kategori: CollectionEntry<'kategoriler'> };
+const { Content } = await render(kategori);
+const urunler = (await getCollection('urunler', (u) => u.data.kategori.id === kategori.id)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+---
+
+<BaseLayout title={kategori.data.title} description={kategori.data.summary}>
+  <section class="mx-auto max-w-6xl px-4 py-16">
+    <p class="text-sm"><a href="/urunler" class="text-brand-700">Ürünler</a> / {kategori.data.title}</p>
+    <h1 class="mt-2 text-3xl font-bold">{kategori.data.title}</h1>
+    <div class="mt-6 max-w-3xl"><Content /></div>
+    {
+      urunler.length > 0 && (
+        <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {urunler.map((u) => <ProductCard href={urunUrl(u)} title={u.data.title} summary={u.data.summary} />)}
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>

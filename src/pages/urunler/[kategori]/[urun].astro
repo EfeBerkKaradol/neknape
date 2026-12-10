@@ -1,0 +1,28 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { urunSlug } from '@/lib/urls';
+
+export async function getStaticPaths() {
+  const urunler = await getCollection('urunler');
+  return urunler.map((urun) => ({
+    params: { kategori: urun.data.kategori.id, urun: urunSlug(urun) },
+    props: { urun },
+  }));
+}
+
+const { urun } = Astro.props as { urun: CollectionEntry<'urunler'> };
+const kategori = await getEntry(urun.data.kategori);
+const { Content } = await render(urun);
+---
+
+<BaseLayout title={urun.data.title} description={urun.data.summary}>
+  <article class="mx-auto max-w-3xl px-4 py-16">
+    <p class="text-sm">
+      <a href="/urunler" class="text-brand-700">Ürünler</a> /
+      <a href={`/urunler/${kategori.id}`} class="text-brand-700">{kategori.data.title}</a>
+    </p>
+    <h1 class="mt-2 text-3xl font-bold">{urun.data.title}</h1>
+    <div class="mt-6"><Content /></div>
+  </article>
+</BaseLayout>

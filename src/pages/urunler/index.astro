@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import ProductCard from '@/components/ProductCard.astro';
+import { kategoriUrl } from '@/lib/urls';
+
+const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title="Ürünler">
+  <section class="mx-auto max-w-6xl px-4 py-16">
+    <h1 class="text-3xl font-bold">Ürünler</h1>
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {kategoriler.map((k) => <ProductCard href={kategoriUrl(k)} title={k.data.title} summary={k.data.summary} />)}
+    </div>
+  </section>
+</BaseLayout>
