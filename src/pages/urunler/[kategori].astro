@@ -4,8 +4,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProductHero from '@/components/ProductHero.astro';
 import QuoteCard from '@/components/QuoteCard.astro';
 import Products from '@/components/home/Products.astro';
-import Process from '@/components/home/Process.astro';
-import CtaBand from '@/components/home/CtaBand.astro';
 import Icon from '@/components/Icon.astro';
 import { urunUrl } from '@/lib/urls';
 import { hasBody } from '@/lib/content';
@@ -61,8 +59,5 @@ const { title, summary, cover } = kategori.data;
       <QuoteCard title="Ücretsiz keşif ve net teklif" text={`${title} için ölçüyü yerinde alalım, size uygun sistemi birlikte seçelim.`} />
     </aside>
   </section>
-
-  <Process />
   <Products slider exclude={kategori.id} light="Diğer" bold="ürün gruplarımız." lead="Aynı ekip, aynı servis anlayışı: girişinizin ihtiyacına göre diğer sistemlerimize de göz atın." />
-  <CtaBand />
 </BaseLayout>

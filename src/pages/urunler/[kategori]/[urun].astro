@@ -4,7 +4,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import ProductHero from '@/components/ProductHero.astro';
 import QuoteCard from '@/components/QuoteCard.astro';
 import Products from '@/components/home/Products.astro';
-import CtaBand from '@/components/home/CtaBand.astro';
 import Icon from '@/components/Icon.astro';
 import { urunSlug, urunUrl } from '@/lib/urls';
 import { hasBody } from '@/lib/content';
@@ -72,5 +71,4 @@ const lead = urun.data.summary ?? kategori.data.summary;
   </section>
 
   <Products slider exclude={kategori.id} light="Diğer" bold="ürün gruplarımız." lead="" class="border-t border-black/[0.07]" />
-  <CtaBand />
 </BaseLayout>

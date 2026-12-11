@@ -3,7 +3,6 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Duo from '@/components/Duo.astro';
 import Icon from '@/components/Icon.astro';
-import Process from '@/components/home/Process.astro';
 import { site } from '@/data/site';
 
 const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
@@ -145,8 +144,6 @@ const channels = [
       </div>
     </div>
   </section>
-
-  <Process />
 </BaseLayout>
 
 <style>
