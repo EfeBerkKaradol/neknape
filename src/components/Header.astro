@@ -1,31 +1,107 @@
 ---
-import { nav, site } from '@/data/site';
+import { announcements, nav, site } from '@/data/site';
+import Icon from './Icon.astro';
+import { getCollection } from 'astro:content';
 
+const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
 const current = Astro.url.pathname.replace(/\.html$/, '');
-const isActive = (href: string) =>
-  href === '/' ? current === '/' : current.startsWith(href);
+const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
 ---
 
-<header class="border-b border-slate-200">
-  <div class="mx-auto flex max-w-6xl items-center justify-between gap-6 px-4 py-4">
-    <a href="/" class="text-lg font-bold">{site.shortName}</a>
-    <nav aria-label="Ana menü">
-      <ul class="flex flex-wrap gap-5 text-sm">
+<div class="bg-night text-[13px] text-white/80">
+  <div class="wrap flex h-9 items-center justify-center overflow-hidden" data-ticker>
+    {
+      announcements.map((a, i) => (
+        <p class:list={['ticker-item flex items-center gap-2 whitespace-nowrap', i > 0 && 'hidden']}>
+          <span class="h-1.5 w-1.5 rounded-full bg-brand" />
+          <strong class="font-semibold text-white">{a.strong}</strong>
+          <span class="hidden sm:inline">{a.text}</span>
+          <a href={a.href} class="font-semibold text-white underline-offset-4 hover:underline">
+            {a.cta}
+          </a>
+        </p>
+      ))
+    }
+  </div>
+</div>
+
+<header class="sticky top-0 z-50 bg-white transition-shadow duration-300" data-header>
+  <div class="wrap flex h-[72px] items-center justify-between gap-6">
+    <a href="/" class="shrink-0" aria-label={`${site.name} anasayfa`}>
+      <img src="/img/neknape-logo.png" alt={site.name} width="255" height="76" class="h-9 w-auto lg:h-10" />
+    </a>
+
+    <nav aria-label="Ana menü" class="hidden lg:block">
+      <ul class="flex items-center gap-8 text-base">
         {
-          nav.map((item) => (
-            <li>
-              <a
-                href={item.href}
-                class:list={['hover:text-brand-700', isActive(item.href) && 'font-semibold text-brand-700']}
-                aria-current={isActive(item.href) ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            </li>
-          ))
+          nav.map((item) =>
+            item.href === '/urunler' ? (
+              <li class="group relative">
+                <a
+                  href={item.href}
+                  class:list={['flex items-center gap-1 py-6 transition-colors hover:text-brand', isActive(item.href) && 'text-brand']}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                  <Icon name="chevron" size={14} class="transition-transform group-hover:rotate-180" />
+                </a>
+                <div class="invisible absolute left-1/2 top-full w-[640px] -translate-x-1/2 translate-y-2 bg-white p-6 opacity-0 shadow-xl transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                  <ul class="grid grid-cols-2 gap-x-6 gap-y-1">
+                    {kategoriler.map((k) => (
+                      <li>
+                        <a href={`/urunler/${k.id}`} class="group/i flex items-center gap-3 px-2 py-2 text-base transition-colors hover:bg-mist">
+                          <Icon name={k.id} size={20} class="text-brand" />
+                          {k.data.title}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </li>
+            ) : (
+              <li>
+                <a
+                  href={item.href}
+                  class:list={['py-6 transition-colors hover:text-brand', isActive(item.href) && 'text-brand']}
+                  aria-current={isActive(item.href) ? 'page' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
         }
       </ul>
     </nav>
-    <a href={site.phoneHref} class="hidden text-sm font-semibold sm:block">{site.phone}</a>
+
+    <div class="flex items-center gap-5">
+      <a href={site.phoneHref} class="hidden items-center gap-3 xl:flex">
+        <span class="grid h-10 w-10 place-items-center rounded-full bg-mist text-ink"><Icon name="phone" size={18} /></span>
+        <span class="leading-tight">
+          <span class="block text-[13px] text-ink-soft">Bizi arayın</span>
+          <span class="block font-semibold">{site.phone}</span>
+        </span>
+      </a>
+      <a href="/iletisim" class="btn hidden sm:inline-flex">Teklif Al <Icon name="arrow" size={18} /></a>
+      <button
+        type="button"
+        class="grid h-11 w-11 place-items-center lg:hidden"
+        aria-label="Menüyü aç"
+        aria-expanded="false"
+        aria-controls="mobil-menu"
+        data-menu-btn
+      >
+        <Icon name="menu" size={26} />
+      </button>
+    </div>
+  </div>
+
+  <div id="mobil-menu" class="hidden border-t border-mist bg-white lg:hidden" data-menu>
+    <nav aria-label="Mobil menü" class="wrap py-4">
+      <ul class="text-lg">
+        {nav.map((item) => <li><a href={item.href} class="block py-3 font-medium">{item.label}</a></li>)}
+      </ul>
+      <a href="/iletisim" class="btn mt-4 w-full justify-center">Teklif Al <Icon name="arrow" size={18} /></a>
+    </nav>
   </div>
 </header>

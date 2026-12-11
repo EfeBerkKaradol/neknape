@@ -1,0 +1,21 @@
+---
+import { site } from '@/data/site';
+import Duo from '../Duo.astro';
+import Icon from '../Icon.astro';
+---
+
+<section class="relative overflow-hidden bg-night text-white">
+  <img src="/img/hero/endustriyel.webp" alt="" width="1920" height="1080" class="absolute inset-0 h-full w-full object-cover opacity-45" data-parallax="0.15" loading="lazy" />
+  <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,11,13,.9),rgba(10,11,13,.35))]"></div>
+  <div class="wrap relative py-28 lg:py-40">
+    <Duo light="Ölçüyü siz söyleyin," bold="kapıyı biz kuralım." size="xl" />
+    <p class="mt-6 max-w-xl text-lg text-white/80" data-reveal>Seksiyonel kapı, kepenk, bariyer ve geçiş sistemleri için ücretsiz keşif ve net teklif.</p>
+    <div class="mt-10 flex flex-wrap items-center gap-6" data-reveal style="--i:1">
+      <a href="/iletisim" class="btn">Keşif planla <Icon name="arrow" size={18} /></a>
+      <a href={site.phoneHref} class="flex items-center gap-3">
+        <span class="grid h-12 w-12 place-items-center rounded-full bg-white/15"><Icon name="phone" size={20} /></span>
+        <span class="leading-tight"><span class="block text-[13px] text-white/60">Bizi arayın</span><span class="block font-semibold">{site.phone}</span></span>
+      </a>
+    </div>
+  </div>
+</section>

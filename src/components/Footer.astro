@@ -1,24 +1,55 @@
 ---
-import { site } from '@/data/site';
+import { getCollection } from 'astro:content';
+import { nav, site } from '@/data/site';
+import Icon from './Icon.astro';
+
+const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
 const year = new Date().getFullYear();
 ---
 
-<footer class="mt-16 border-t border-slate-200 bg-slate-50 text-sm">
-  <div class="mx-auto grid max-w-6xl gap-6 px-4 py-10 sm:grid-cols-3">
-    <div>
-      <p class="font-semibold">{site.name}</p>
-      <address class="mt-2 not-italic">
-        {site.address.street}<br />
-        {site.address.district} / {site.address.city}
-      </address>
+<footer class="bg-night text-white/70">
+  <div class="wrap grid gap-12 py-20 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <img src="/img/neknape-logo-beyaz.png" alt={site.name} width="255" height="76" class="h-11 w-auto" loading="lazy" />
+      <p class="mt-6 max-w-sm text-base leading-relaxed">
+        Ankara merkezli; seksiyonel kapıdan road blocker'a otomatik kapı ve geçiş sistemlerinde keşif, montaj, bakım ve teknik servis.
+      </p>
+      <ul class="mt-8 space-y-3 text-base">
+        <li><a href={site.phoneHref} class="flex items-center gap-3 font-semibold text-white hover:text-brand"><Icon name="phone" size={18} class="text-brand" />{site.phone}</a></li>
+        <li><a href={`mailto:${site.email}`} class="flex items-center gap-3 hover:text-white"><Icon name="mail" size={18} class="text-brand" />{site.email}</a></li>
+        <li class="flex items-start gap-3"><Icon name="pin" size={18} class="mt-0.5 shrink-0 text-brand" /><span>{site.address.street}<br />{site.address.district} / {site.address.city}</span></li>
+      </ul>
     </div>
-    <div>
-      <p><a href={site.phoneHref}>{site.phone}</a></p>
-      <p><a href={`mailto:${site.email}`}>{site.email}</a></p>
+    <div class="lg:col-span-5">
+      <p class="font-semibold text-white">Ürünlerimiz</p>
+      <ul class="mt-5 grid grid-cols-2 gap-x-6 gap-y-2.5 text-base">
+        {kategoriler.map((k) => <li><a href={`/urunler/${k.id}`} class="transition-colors hover:text-white">{k.data.title}</a></li>)}
+      </ul>
     </div>
-    <div>
-      <a href={site.social.instagram} rel="noopener" target="_blank">Instagram</a>
+    <div class="lg:col-span-3">
+      <p class="font-semibold text-white">Kurumsal</p>
+      <ul class="mt-5 space-y-2.5 text-base">
+        {nav.map((n) => <li><a href={n.href} class="transition-colors hover:text-white">{n.label}</a></li>)}
+      </ul>
+      <a href={site.social.instagram} target="_blank" rel="noopener" class="mt-8 inline-grid h-11 w-11 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-brand" aria-label="Instagram">
+        <Icon name="instagram" size={20} />
+      </a>
     </div>
   </div>
-  <p class="pb-6 text-center text-slate-500">© {year} {site.name}</p>
+  <div class="bg-black/30">
+    <div class="wrap flex flex-col gap-2 py-5 text-[13px] sm:flex-row sm:justify-between">
+      <p>© {year} {site.name}. Tüm hakları saklıdır.</p>
+      <p>Ankara · Türkiye geneli montaj ve servis</p>
+    </div>
+  </div>
 </footer>
+
+<a
+  href={site.phoneHref}
+  class="fixed bottom-5 right-5 z-40 grid h-14 w-14 place-items-center rounded-full bg-brand text-white shadow-lg transition-transform hover:scale-105"
+  aria-label={`Hemen arayın: ${site.phone}`}
+  data-float-call
+>
+  <span class="absolute inset-0 animate-ping rounded-full bg-brand/40 motion-reduce:hidden"></span>
+  <Icon name="phone" size={24} class="relative" />
+</a>

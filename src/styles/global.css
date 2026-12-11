@@ -1,15 +1,164 @@
 @import 'tailwindcss';
-@import './doors.css';
+@import '@fontsource-variable/inter';
 
-/* Tasarım token'ları: renk ve font kararları netleşince burası güncellenecek. */
 @theme {
-  --color-brand-50: oklch(0.97 0.02 250);
-  --color-brand-500: oklch(0.55 0.15 250);
-  --color-brand-700: oklch(0.42 0.13 250);
-  --color-ink: oklch(0.22 0.02 250);
-  --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --color-brand: #8f1923; /* logodaki bordo */
+  --color-brand-dark: #6e1219;
+  --color-ink: #121418;
+  --color-ink-soft: #4a4f57;
+  --color-paper: #ffffff;
+  --color-mist: #f4f4f5;
+  --color-night: #111215;
+  --color-night-2: #1a1c20;
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 html {
   color: var(--color-ink);
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
 }
+body {
+  font-feature-settings: 'cv11', 'ss01';
+}
+
+/* Ortak sayfa kabı: tek dış boşluk ölçüsü */
+.wrap {
+  width: 100%;
+  max-width: 1360px;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+/* İki tonlu başlık: ilk satır ince, ikinci satır kalın */
+.duo {
+  font-size: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+.duo .l {
+  display: block;
+  font-weight: 300;
+}
+.duo .b {
+  display: block;
+  font-weight: 700;
+}
+.duo-xl {
+  font-size: clamp(2.4rem, 1.4rem + 4vw, 5rem);
+}
+
+/* Buton */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  height: 3rem;
+  padding-inline: 1.4rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  background: var(--color-brand);
+  color: #fff;
+  transition: background-color 0.2s, transform 0.2s var(--ease-out-soft);
+}
+.btn:hover {
+  background: var(--color-brand-dark);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn svg {
+  transition: transform 0.25s var(--ease-out-soft);
+}
+.btn:hover svg {
+  transform: translateX(3px);
+}
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* ---------- Hareket ----------
+   Gizli başlangıç durumları sadece hareket serbestken ve script çalışıyorken. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js [data-reveal] {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.8s var(--ease-out-soft), transform 0.8s var(--ease-out-soft);
+    transition-delay: calc(var(--i, 0) * 80ms);
+  }
+  html.js [data-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+  /* Başlık satırları maskeden yukarı kayar */
+  html.js [data-lines] > span {
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  html.js [data-lines] > span > span {
+    display: block;
+    transform: translateY(105%);
+    transition: transform 0.9s var(--ease-out-soft);
+    transition-delay: calc(var(--i, 0) * 110ms);
+  }
+  html.js [data-lines].is-in > span > span {
+    transform: none;
+  }
+}
+
+/* Kayan logo bandı */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--dur, 60s) linear infinite;
+}
+.marquee.rev {
+  animation-direction: reverse;
+}
+.marquee-wrap:hover .marquee {
+  animation-play-state: paused;
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* Sayaç: rakamlar dikey şeritte kayar */
+.odo {
+  display: inline-flex;
+  overflow: hidden;
+  height: 1em;
+  line-height: 1;
+}
+.odo-col {
+  display: flex;
+  flex-direction: column;
+  transition: transform 1.8s var(--ease-out-soft);
+  transition-delay: calc(var(--d, 0) * 120ms);
+}
+.odo-col span {
+  height: 1em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .marquee {
+    animation: none;
+  }
+  .odo-col {
+    transition: none;
+  }
+}
+
+/* Markdown içerikleri */
+.prose-nk > * + * { margin-top: 1.1em; }
+.prose-nk h2 { font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; margin-top: 1.8em; }
+.prose-nk h3 { font-size: 1.25rem; font-weight: 600; margin-top: 1.5em; }
+.prose-nk ul { list-style: square; padding-left: 1.2em; }
+.prose-nk ul li::marker { color: var(--color-brand); }
+.prose-nk a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 3px; }

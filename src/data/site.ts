@@ -1,9 +1,11 @@
-// Firma bilgileri tek yerde. Header, footer, SEO ve iletişim sayfası buradan okur.
+// Firma bilgileri ve anasayfa içerikleri tek yerde.
+// Metinler neknape.com.tr'deki mevcut kurumsal yazıdan alındı; rakamlar sitedeki gerçek verilerden sayıldı.
+
 export const site = {
   name: 'Neknape Otomatik Kapı Sistemleri',
   shortName: 'Neknape',
   description:
-    "Ankara'da seksiyonel kapı, endüstriyel kapı, hızlı PVC kapı, kepenk, fotoselli kapı, bariyer ve road blocker sistemleri. Keşif, montaj, bakım ve teknik servis.",
+    "Ankara'da seksiyonel kapı, endüstriyel kapı, hızlı PVC kapı, kepenk, fotoselli kapı, bariyer ve road blocker. Keşif, montaj, bakım ve teknik servis tek ekipte.",
   url: 'https://www.neknape.com.tr',
   phone: '0312 394 53 53',
   phoneHref: 'tel:+903123945353',
@@ -25,3 +27,82 @@ export const nav = [
   { href: '/urunler', label: 'Ürünler' },
   { href: '/iletisim', label: 'İletişim' },
 ] as const;
+
+// Üst banttaki dönen duyurular
+export const announcements = [
+  { strong: 'Ücretsiz keşif', text: 'Sahanızı yerinde inceleyip net teklif hazırlıyoruz.', href: '/iletisim', cta: 'Keşif planlayın' },
+  { strong: '7/24 teknik servis', text: 'Montaj sonrası periyodik bakım ve arıza desteği.', href: '/iletisim', cta: 'Servis çağırın' },
+  { strong: 'Türkiye geneli', text: 'Ankara merkezli, tüm Türkiye’de montaj ve servis ağı.', href: '/hakkimizda', cta: 'Bizi tanıyın' },
+] as const;
+
+// Hero slider. light = ince yazılan ilk satır, bold = kalın ikinci satır.
+export const heroSlides = [
+  {
+    image: '/img/hero/endustriyel',
+    light: 'Fabrikanızın kapısı',
+    bold: 'vardiyaya yetişsin',
+    text: 'Endüstriyel seksiyonel kapı, yükleme körüğü ve rampa sistemlerini keşiften montaja kendi ekibimizle kuruyoruz.',
+    href: '/urunler/endustriyel-kapilar',
+  },
+  {
+    image: '/img/hero/konut',
+    light: 'Evinizin garajı',
+    bold: 'sessizce açılsın',
+    text: 'Yalıtımlı garaj kapıları, motorlu bahçe kapıları ve otomatik panjurlar. Ölçü, montaj ve bakım tek muhatapta.',
+    href: '/urunler/garaj-kapilari',
+  },
+  {
+    image: '/img/hero/doner',
+    light: 'Binanızın girişi',
+    bold: 'misafiri karşılasın',
+    text: 'Hastane, AVM ve oteller için fotoselli kayar, döner ve hermetik kapılar.',
+    href: '/urunler/radarli-kapilar',
+  },
+  {
+    image: '/img/hero/depo',
+    light: 'Deponuzun kepengi',
+    bold: 'yıllarca çalışsın',
+    text: 'Çelik, alüminyum ve kristal kepenk sistemleri; motorlu ya da manuel, hepsine montaj ve servis.',
+    href: '/urunler/kepenk-sistemleri',
+  },
+] as const;
+
+// Hero'nun altındaki koyu şerit
+export const promises = [
+  { icon: 'search', label: 'Ücretsiz keşif' },
+  { icon: 'users', label: 'Kendi montaj ekibimiz' },
+  { icon: 'wrench', label: '7/24 teknik servis' },
+  { icon: 'map', label: 'Türkiye geneli montaj' },
+] as const;
+
+// Sayaçlar. Hepsi gerçek: 13 ürün grubu sitede, 63 referans logosu sitede sayıldı.
+export const stats = [
+  { value: 13, suffix: '', prefix: '', label: 'Ürün grubu', note: 'Garaj kapısından road blocker’a' },
+  { value: 60, suffix: '+', prefix: '', label: 'Kurumsal referans', note: 'Bankalardan savunma sanayine' },
+  { value: 24, suffix: '', prefix: '7/', label: 'Teknik servis', note: 'Montaj sonrası bakım ve arıza' },
+] as const;
+
+// Pinlenmiş yatay kaydırma: hizmet verilen sektörler
+export const sectors = [
+  { title: 'Konut ve siteler', text: 'Villa garajları, site girişleri, bahçe kapıları ve otomatik panjurlar.', image: '/img/hero/konut-960.webp' },
+  { title: 'Fabrikalar', text: 'Yüksek kullanım kapasitesi ve büyük açıklıklar için endüstriyel kapılar.', image: '/img/urun/endustriyel-kapilar.webp' },
+  { title: 'Lojistik depoları', text: 'Yükleme körüğü, rampa ve hızlı PVC kapı birlikte, tek projede.', image: '/img/urun/yukleme-korukleri-ve-rampa-sistemleri.webp' },
+  { title: 'AVM, otel, hastane', text: 'Fotoselli kayar, döner ve hermetik kapılarla hijyenik, konforlu girişler.', image: '/img/urun/radarli-kapilar.webp' },
+  { title: 'Savunma ve kamu', text: 'Road blocker, bariyer ve plaka tanıma ile kontrollü araç girişi.', image: '/img/urun/road-blocker.webp' },
+  { title: 'Havacılık', text: 'Uçak ve büyük araç hangarları için geniş açıklıklı hangar kapıları.', image: '/img/urun/hangar-kapisi.webp' },
+] as const;
+
+export const districts = [
+  'Yenimahalle', 'Çankaya', 'Keçiören', 'Etimesgut', 'Sincan', 'Mamak', 'Altındağ', 'Gölbaşı', 'Pursaklar', 'Kahramankazan',
+] as const;
+
+// Süreç (koyu bölüm)
+export const process = [
+  { title: 'Ücretsiz keşif', text: 'Girişinizi yerinde inceliyor, ölçü alıyor, kullanım sıklığını ve zemini değerlendiriyoruz.' },
+  { title: 'Ürün seçimi ve teklif', text: 'Satmak için değil, çözmek için seçiyoruz: ihtiyaca uygun kapıyı ve motoru net fiyatla sunuyoruz.' },
+  { title: 'Montaj ve devreye alma', text: 'Kurulumu kendi ekibimiz yapıyor, sistemi test edip çalışır halde teslim ediyor.' },
+  { title: 'Bakım ve teknik servis', text: 'Periyodik bakımı biz üstleniyoruz; arızada 7/24 ulaşabileceğiniz bir ekip var.' },
+] as const;
+
+// Referans logoları: public/img/referans altında (mevcut siteden alındı).
+export const referenceCount = 63;

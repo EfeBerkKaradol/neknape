@@ -1,0 +1,34 @@
+---
+import Duo from '../Duo.astro';
+import Icon from '../Icon.astro';
+---
+
+<section class="wrap grid gap-12 py-24 lg:grid-cols-12 lg:py-32">
+  <div class="lg:col-span-5">
+    <Duo light="Satmak için değil," bold="çözmek için." />
+    <div class="mt-10 aspect-[4/3] overflow-hidden" data-reveal>
+      <img src="/img/hero/doner-960.webp" alt="Bir binanın girişinde sıralanmış döner kapılar" width="960" height="540" class="h-full w-full object-cover" data-parallax="0.08" loading="lazy" />
+    </div>
+  </div>
+  <div class="lg:col-span-6 lg:col-start-7 lg:pt-3">
+    <p class="text-xl font-medium leading-snug lg:text-2xl" data-reveal>
+      Seksiyonel kapıdan road blocker'a, Ankara'nın köklü otomatik kapı firmasıyız. Konut projelerinden savunma sanayi tesislerine, AVM'lerden lojistik depolarına çözüm üretiyoruz.
+    </p>
+    <p class="mt-6 text-ink-soft" data-reveal style="--i:1">
+      Keşiften montaja, bakımdan teknik servise kadar tüm süreci kendi uzman ekibimizle yönetiyoruz. Amacımız yalnızca bir kapı kurmak değil; uzun yıllar güvenli, sessiz ve verimli çalışacak bir sistem teslim etmek.
+    </p>
+    <ul class="mt-8 grid gap-3 sm:grid-cols-2" data-reveal style="--i:2">
+      {
+        ['Ankara merkezli, yerel ve hızlı hizmet', 'Keşiften montaja tek muhatap', 'Montaj sonrası periyodik bakım', 'Türkiye geneli montaj ve servis ağı'].map((t) => (
+          <li class="flex items-start gap-3 text-base">
+            <span class="mt-2 h-1.5 w-1.5 shrink-0 bg-brand" />
+            {t}
+          </li>
+        ))
+      }
+    </ul>
+    <a href="/hakkimizda" class="group mt-10 inline-flex items-center gap-2 font-semibold text-brand" data-reveal style="--i:3">
+      Firmamızı tanıyın <Icon name="arrow" size={18} class="transition-transform group-hover:translate-x-1" />
+    </a>
+  </div>
+</section>

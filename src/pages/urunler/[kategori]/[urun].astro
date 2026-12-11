@@ -1,14 +1,15 @@
 ---
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import CtaBand from '@/components/home/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
 import { urunSlug } from '@/lib/urls';
+import { site } from '@/data/site';
 
 export async function getStaticPaths() {
   const urunler = await getCollection('urunler');
-  return urunler.map((urun) => ({
-    params: { kategori: urun.data.kategori.id, urun: urunSlug(urun) },
-    props: { urun },
-  }));
+  return urunler.map((urun) => ({ params: { kategori: urun.data.kategori.id, urun: urunSlug(urun) }, props: { urun } }));
 }
 
 const { urun } = Astro.props as { urun: CollectionEntry<'urunler'> };
@@ -16,13 +17,22 @@ const kategori = await getEntry(urun.data.kategori);
 const { Content } = await render(urun);
 ---
 
-<BaseLayout title={urun.data.title} description={urun.data.summary}>
-  <article class="mx-auto max-w-3xl px-4 py-16">
-    <p class="text-sm">
-      <a href="/urunler" class="text-brand-700">Ürünler</a> /
-      <a href={`/urunler/${kategori.id}`} class="text-brand-700">{kategori.data.title}</a>
-    </p>
-    <h1 class="mt-2 text-3xl font-bold">{urun.data.title}</h1>
-    <div class="mt-6"><Content /></div>
-  </article>
+<BaseLayout title={urun.data.title} description={urun.data.summary ?? kategori.data.summary}>
+  <PageHero
+    title={urun.data.title}
+    lead={urun.data.summary ?? kategori.data.summary}
+    image={urun.data.cover ?? kategori.data.cover}
+    crumbs={[{ href: '/urunler', label: 'Ürünler' }, { href: `/urunler/${kategori.id}`, label: kategori.data.title }]}
+  />
+  <section class="wrap grid gap-14 py-20 lg:grid-cols-12 lg:py-28">
+    <article class="prose-nk lg:col-span-7"><Content /></article>
+    <aside class="lg:col-span-4 lg:col-start-9">
+      <div class="bg-night p-8 text-white">
+        <p class="text-2xl font-semibold leading-tight">Bu ürün için teklif alın</p>
+        <a href="/iletisim" class="btn mt-7 w-full justify-center">Teklif Al <Icon name="arrow" size={18} /></a>
+        <a href={site.phoneHref} class="mt-4 flex items-center justify-center gap-2 font-semibold"><Icon name="phone" size={18} class="text-brand" />{site.phone}</a>
+      </div>
+    </aside>
+  </section>
+  <CtaBand />
 </BaseLayout>

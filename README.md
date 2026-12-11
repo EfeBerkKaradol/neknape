@@ -52,13 +52,15 @@ order: 10
 Ürün açıklaması burada.
 ```
 
-## Kapı açılma geçişleri
+## Tasarım ve hareketler
 
-Ürün kartına tıklanınca yeni sayfa kapalı bir kapının arkasında açılır; kapı hızla açılır ve en sonda tamamen kaybolur (seksiyonel kapı panelleri ray üzerinde tek tek yukarı kalkıp tavana yatar, fotoselli kapı yana kayar, bariyer kolu kalkar...). Animasyonlar saf CSS ve küçük bir inline script ile çalışır, kütüphane yok.
+Kurumsal, beyaz zeminli bir yapı; marka rengi logodaki bordo (`#8f1923`), yazı tipi Inter. Başlıklar iki tonlu: ilk satır ince, ikinci satır kalın (`src/components/Duo.astro`).
 
-- Hangi kategoride hangi kapının oynayacağı kategori dosyasındaki `door:` alanında (ör. `door: seksiyonel`). Ürün dosyasına `door:` yazılırsa onu ezer.
-- Türler: `src/lib/doors.ts`, görünüm: `src/styles/doors.css`, davranış: `src/components/DoorTransition.astro`.
-- "Hareketi azalt" tercihi açık olan ziyaretçilerde animasyon oynamaz.
+Anasayfa bölümleri `src/components/home/` altında: dönen üst bant, otomatik geçişli hero slider (ilerleme çubuklu), söz şeridi, kayan rakamlı sayaçlar, kaydırdıkça tam genişliğe açılan görsel, ürün ızgarası, masaüstünde pinlenip yana kayan sektör kartları, ilçe bölümü, kurumsal yazı, iki şeritli referans logo bandı, süreç, CTA ve footer.
+
+Hareketlerin hepsi `src/scripts/motion.ts` içinde; kütüphane yok, sadece transform/opacity. "Hareketi azalt" açıksa içerik anında görünür, slider ve kayan bantlar durur. Script çalışmazsa içerik yine görünür.
+
+Görseller `public/img/` altında; mevcut neknape.com.tr'den alındı. Referans logoları `public/img/referans/` klasörüne dosya eklenerek ya da silinerek yönetilir.
 
 ## URL'ler
 

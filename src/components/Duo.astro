@@ -1,0 +1,16 @@
+---
+// İki tonlu başlık: ilk satır ince, ikinci satır kalın. Satırlar kaydırınca maskeden yukarı kayar.
+interface Props {
+  light: string;
+  bold: string;
+  as?: 'h1' | 'h2' | 'h3';
+  size?: 'md' | 'xl';
+  class?: string;
+}
+const { light, bold, as: Tag = 'h2', size = 'md', class: cls } = Astro.props;
+---
+
+<Tag class:list={['duo', size === 'xl' && 'duo-xl', cls]} data-lines>
+  <span class="l" style="--i:0"><span>{light}</span></span>
+  <span class="b" style="--i:1"><span>{bold}</span></span>
+</Tag>

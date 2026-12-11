@@ -1,0 +1,32 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+
+// public/img/referans içindeki tüm logolar iki şeride bölünür, şeritler ters yönde kayar.
+const dir = path.join(process.cwd(), 'public/img/referans');
+const files = fs.readdirSync(dir).filter((f) => /\.(webp|png|jpe?g|svg)$/i.test(f)).sort();
+const half = Math.ceil(files.length / 2);
+const rows = [files.slice(0, half), files.slice(half)];
+---
+
+<section class="overflow-hidden py-20 lg:py-24">
+  <div class="wrap mb-10 flex items-end justify-between gap-6">
+    <h2 class="text-2xl font-semibold tracking-tight lg:text-3xl" data-reveal>Bize güvenen kurumlar</h2>
+    <p class="hidden text-ink-soft sm:block" data-reveal>{files.length} kurumsal referans</p>
+  </div>
+  <div class="marquee-wrap flex flex-col gap-6" aria-label="Referans logoları">
+    {
+      rows.map((row, r) => (
+        <div class="overflow-hidden">
+          <ul class:list={['marquee items-center', r === 1 && 'rev']} style={`--dur:${row.length * 3.2}s`}>
+            {[...row, ...row].map((f, i) => (
+              <li class="flex h-16 w-44 shrink-0 items-center justify-center px-6 sm:w-52" aria-hidden={i >= row.length ? 'true' : undefined}>
+                <img src={`/img/referans/${f}`} alt={i >= row.length ? '' : 'Referans firma logosu'} loading="lazy" class="max-h-12 w-auto max-w-full object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0" />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))
+    }
+  </div>
+</section>

@@ -1,7 +1,8 @@
 ---
 title: Radarlı Kapılar
+summary: Hastane, AVM ve otel girişleri için kayar, döner ve hermetik kapılar.
+cover: /img/urun/radarli-kapilar.webp
 order: 70
-door: surgulu-cam
 ---
 
 <!-- TODO: Radarlı Kapılar açıklaması -->

@@ -1,0 +1,34 @@
+---
+import { sectors } from '@/data/site';
+import Duo from '../Duo.astro';
+---
+
+<!-- Masaüstünde pinlenir ve dikey kaydırma kartları yana taşır; mobilde yatay kaydırılabilir şerit. -->
+<section class="relative bg-mist" data-hscroll>
+  <div class="lg:sticky lg:top-0 lg:flex lg:h-svh lg:flex-col lg:justify-center lg:overflow-hidden">
+    <div class="wrap flex flex-col gap-6 pt-24 lg:flex-row lg:items-end lg:justify-between lg:pt-0">
+      <Duo light="Konuttan" bold="savunma sanayine" />
+      <p class="max-w-md text-ink-soft" data-reveal>
+        Villa garajından lojistik deposuna, hastane girişinden hangar kapısına; her yapının kapısı başka bir ihtiyaçtan doğar.
+      </p>
+    </div>
+    <ol class="mt-12 flex snap-x snap-mandatory gap-5 overflow-x-auto px-[clamp(1rem,3vw,2rem)] pb-10 lg:mt-14 lg:overflow-visible lg:pb-0 lg:will-change-transform" data-hscroll-track>
+      {
+        sectors.map((s, i) => (
+          <li class="group relative w-[82vw] shrink-0 snap-start overflow-hidden bg-white sm:w-[420px] lg:w-[440px]">
+            <div class="aspect-[4/3] overflow-hidden">
+              <img src={s.image} alt="" width="1200" height="900" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+            </div>
+            <div class="p-7">
+              <h3 class="text-2xl font-semibold tracking-tight">{s.title}</h3>
+              <p class="mt-2 text-ink-soft">{s.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+    <div class="wrap mt-10 hidden lg:block">
+      <div class="h-[3px] w-full bg-black/10"><div class="h-full origin-left scale-x-0 bg-brand" data-hscroll-bar></div></div>
+    </div>
+  </div>
+</section>

@@ -1,19 +1,30 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
 import { site } from '@/data/site';
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('Keşif / teklif talebi')}&body=${encodeURIComponent('Merhaba,\n\nÜrün:\nAdres / ilçe:\nTelefon:\n\n')}`;
 ---
 
-<BaseLayout title="İletişim" description={`${site.name} iletişim bilgileri: ${site.phone}, ${site.email}`}>
-  <section class="mx-auto max-w-3xl px-4 py-16">
-    <h1 class="text-3xl font-bold">İletişim</h1>
-    <dl class="mt-6 space-y-3">
-      <div><dt class="font-semibold">Telefon</dt><dd><a href={site.phoneHref}>{site.phone}</a></dd></div>
-      <div><dt class="font-semibold">E-posta</dt><dd><a href={`mailto:${site.email}`}>{site.email}</a></dd></div>
-      <div>
-        <dt class="font-semibold">Adres</dt>
-        <dd>{site.address.street}, {site.address.district} / {site.address.city}</dd>
-      </div>
-    </dl>
-    <!-- TODO: Servis / bilgi talep formu ve harita. -->
+<BaseLayout title="İletişim" description={`${site.name} iletişim: ${site.phone}, ${site.email}, ${site.address.district} / ${site.address.city}.`}>
+  <PageHero title="Ücretsiz keşif planlayın" lead="Arayın ya da yazın; ölçüyü yerinde alıp net teklif hazırlayalım." crumbs={[{ href: '/iletisim', label: 'İletişim' }]} />
+  <section class="wrap grid gap-px bg-black/[0.07] py-0 sm:grid-cols-3">
+    {
+      [
+        { icon: 'phone', label: 'Telefon', value: site.phone, href: site.phoneHref },
+        { icon: 'mail', label: 'E-posta', value: site.email, href: mail },
+        { icon: 'pin', label: 'Adres', value: `${site.address.street}, ${site.address.district} / ${site.address.city}`, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Neknape ${site.address.street} ${site.address.district} ${site.address.city}`)}` },
+      ].map((c, i) => (
+        <a href={c.href} class="group bg-white p-10 transition-colors hover:bg-mist" data-reveal style={`--i:${i}`} target={c.icon === 'pin' ? '_blank' : undefined} rel={c.icon === 'pin' ? 'noopener' : undefined}>
+          <Icon name={c.icon} size={30} stroke={1.5} class="text-brand" />
+          <p class="mt-8 text-ink-soft">{c.label}</p>
+          <p class="mt-1 text-xl font-semibold">{c.value}</p>
+        </a>
+      ))
+    }
+  </section>
+  <section class="wrap py-20">
+    <!-- TODO: Teklif formu (form servisi seçilince). Şimdilik e-posta ve telefon. -->
+    <a href={mail} class="btn">E-posta ile teklif isteyin <Icon name="arrow" size={18} /></a>
   </section>
 </BaseLayout>

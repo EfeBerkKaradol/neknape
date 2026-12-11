@@ -1,0 +1,24 @@
+---
+interface Props {
+  title: string;
+  lead?: string;
+  image?: string;
+  crumbs?: { href: string; label: string }[];
+}
+const { title, lead, image = '/img/urun/kurumsal.webp', crumbs = [] } = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-night text-white">
+  <img src={image} alt="" width="1200" height="350" class="absolute inset-0 h-full w-full object-cover opacity-40" data-parallax="0.1" />
+  <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,11,13,.88),rgba(10,11,13,.3))]"></div>
+  <div class="wrap relative py-20 lg:py-28">
+    <nav aria-label="Konum" class="text-base text-white/70">
+      <ol class="flex flex-wrap items-center gap-2">
+        <li><a href="/" class="hover:text-white">Anasayfa</a></li>
+        {crumbs.map((c) => (<><li aria-hidden="true">/</li><li><a href={c.href} class="hover:text-white">{c.label}</a></li></>))}
+      </ol>
+    </nav>
+    <h1 class="mt-5 max-w-3xl text-[clamp(2.2rem,1.4rem+3vw,4rem)] font-bold leading-[1.05] tracking-tight" data-reveal>{title}</h1>
+    {lead && <p class="mt-5 max-w-2xl text-lg text-white/80" data-reveal style="--i:1">{lead}</p>}
+  </div>
+</section>

@@ -1,0 +1,133 @@
+---
+import { heroSlides, promises, site } from '@/data/site';
+import Icon from '../Icon.astro';
+---
+
+<h1 class="sr-only">Ankara otomatik kapı sistemleri: garaj, endüstriyel kapı, kepenk ve bariyer | Neknape</h1>
+<section class="relative" aria-roledescription="carousel" aria-label="Öne çıkan ürünler" data-hero tabindex="-1">
+  <div class="relative h-[min(86svh,820px)] min-h-[560px] overflow-hidden bg-night">
+    {
+      heroSlides.map((s, i) => (
+        <div class="hero-slide absolute inset-0" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${heroSlides.length}`} aria-hidden={i === 0 ? 'false' : 'true'} class:list={[i === 0 && 'is-active']}>
+          <img
+            src={`${s.image}.webp`}
+            srcset={`${s.image}-960.webp 960w, ${s.image}.webp 1920w`}
+            sizes="100vw"
+            alt=""
+            width="1920"
+            height="1080"
+            class="hero-img absolute inset-0 h-full w-full object-cover"
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+          />
+          <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,11,13,.82)_0%,rgba(10,11,13,.55)_45%,rgba(10,11,13,.1)_80%)]" />
+          <div class="wrap relative flex h-full flex-col justify-center pb-24 text-white">
+            <div class="hero-copy max-w-4xl">
+              <p class="duo duo-xl">
+                <span class="l"><span>{s.light}</span></span>
+                <span class="b"><span>{s.bold}</span></span>
+              </p>
+              <p class="hero-text mt-6 max-w-xl text-lg text-white/85">{s.text}</p>
+              <div class="hero-cta mt-9 flex flex-wrap items-center gap-6">
+                <a href="/iletisim" class="btn">Teklif Al <Icon name="arrow" size={18} /></a>
+                <a href={site.phoneHref} class="flex items-center gap-3">
+                  <span class="grid h-12 w-12 place-items-center rounded-full bg-white/15 transition-colors hover:bg-white/25"><Icon name="phone" size={20} /></span>
+                  <span class="leading-tight">
+                    <span class="block text-[13px] text-white/70">Bizi arayın</span>
+                    <span class="block font-semibold">{site.phone}</span>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      ))
+    }
+
+    <div class="wrap absolute inset-x-0 bottom-24 flex gap-3" role="group" aria-label="Slayt seçimi">
+      {
+        heroSlides.map((s, i) => (
+          <button type="button" class="group relative h-8 w-14 sm:w-20" data-dot aria-label={`${s.light} ${s.bold}`}>
+            <span class="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 bg-white/30" />
+            <span class="absolute inset-x-0 top-1/2 h-[3px] origin-left -translate-y-1/2 scale-x-0 bg-white" data-bar />
+          </button>
+        ))
+      }
+    </div>
+  </div>
+
+  <!-- Koyu söz şeridi -->
+  <div class="relative z-10 -mt-[72px] bg-night/95 text-white">
+    <ul class="wrap grid grid-cols-2 lg:grid-cols-4">
+      {
+        promises.map((p) => (
+          <li class="flex h-[72px] items-center justify-center gap-3 text-base font-medium odd:bg-white/[0.03] lg:odd:bg-transparent">
+            <Icon name={p.icon} size={20} class="text-brand" />
+            {p.label}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<style>
+  .hero-slide {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 1s ease, visibility 0s 1s;
+  }
+  .hero-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity 1s ease;
+  }
+  .hero-img {
+    transform: scale(1.12);
+    transition: transform 8s linear;
+  }
+  .is-active .hero-img {
+    transform: scale(1);
+  }
+  .hero-copy .duo > span {
+    overflow: hidden;
+    padding-bottom: 0.08em;
+  }
+  .hero-copy .duo > span > span,
+  .hero-text,
+  .hero-cta {
+    display: block;
+    transform: translateY(110%);
+    opacity: 0;
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.9s;
+  }
+  .hero-text,
+  .hero-cta {
+    transform: translateY(24px);
+  }
+  .hero-cta {
+    display: flex;
+  }
+  .is-active .hero-copy .duo > span > span,
+  .is-active .hero-text,
+  .is-active .hero-cta {
+    transform: none;
+    opacity: 1;
+  }
+  .is-active .hero-copy .duo > span:nth-child(1) > span { transition-delay: 0.25s; }
+  .is-active .hero-copy .duo > span:nth-child(2) > span { transition-delay: 0.37s; }
+  .is-active .hero-text { transition-delay: 0.5s; }
+  .is-active .hero-cta { transition-delay: 0.62s; }
+  [data-dot].is-active span:first-child {
+    background: rgb(255 255 255 / 0.45);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero-img,
+    .hero-copy .duo > span > span,
+    .hero-text,
+    .hero-cta {
+      transition: none;
+      transform: none;
+    }
+  }
+</style>

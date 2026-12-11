@@ -1,17 +1,12 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ProductCard from '@/components/ProductCard.astro';
-import { kategoriUrl } from '@/lib/urls';
-
-const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
+import PageHero from '@/components/PageHero.astro';
+import Products from '@/components/home/Products.astro';
+import CtaBand from '@/components/home/CtaBand.astro';
 ---
 
-<BaseLayout title="Ürünler">
-  <section class="mx-auto max-w-6xl px-4 py-16">
-    <h1 class="text-3xl font-bold">Ürünler</h1>
-    <div class="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      {kategoriler.map((k) => <ProductCard href={kategoriUrl(k)} title={k.data.title} summary={k.data.summary} door={k.data.door} />)}
-    </div>
-  </section>
+<BaseLayout title="Ürünler" description="Neknape ürün grupları: garaj ve endüstriyel kapılar, kepenk, panjur, bariyer, fotoselli kapılar, hızlı PVC kapı, yangın kapısı, road blocker ve daha fazlası.">
+  <PageHero title="Ürünlerimiz" lead="13 ürün grubunda keşif, montaj, bakım ve teknik servis. Hepsini aynı ekip yapıyor." crumbs={[{ href: '/urunler', label: 'Ürünler' }]} />
+  <Products heading={false} />
+  <CtaBand />
 </BaseLayout>
