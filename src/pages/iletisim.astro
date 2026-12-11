@@ -1,30 +1,237 @@
 ---
+import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
+import Duo from '@/components/Duo.astro';
 import Icon from '@/components/Icon.astro';
+import Process from '@/components/home/Process.astro';
 import { site } from '@/data/site';
-const mail = `mailto:${site.email}?subject=${encodeURIComponent('Keşif / teklif talebi')}&body=${encodeURIComponent('Merhaba,\n\nÜrün:\nAdres / ilçe:\nTelefon:\n\n')}`;
+
+const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
+const address = `${site.address.street}, ${site.address.district} / ${site.address.city}`;
+const mapQuery = encodeURIComponent(`Neknape Otomatik Kapı, ${site.address.street}, ${site.address.district}, ${site.address.city}`);
+const mapLink = `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;
+const mapEmbed = `https://maps.google.com/maps?q=${mapQuery}&z=15&output=embed`;
+const mail = `mailto:${site.email}?subject=${encodeURIComponent('Keşif / teklif talebi')}`;
+
+const channels = [
+  { icon: 'phone', label: 'Telefon', value: site.phone, note: 'Keşif ve teklif için doğrudan arayın.', href: site.phoneHref },
+  { icon: 'mail', label: 'E-posta', value: site.email, note: 'Ölçü, fotoğraf ve projeleri buraya gönderebilirsiniz.', href: mail },
+  { icon: 'pin', label: 'Adres', value: address, note: 'Haritada yol tarifi alın', href: mapLink, external: true },
+  { icon: 'instagram', label: 'Instagram', value: '@neknape_otomatik_kapi', note: 'Sahadan son montajlar', href: site.social.instagram, external: true },
+];
 ---
 
-<BaseLayout title="İletişim" description={`${site.name} iletişim: ${site.phone}, ${site.email}, ${site.address.district} / ${site.address.city}.`}>
-  <PageHero title="Ücretsiz keşif planlayın" lead="Arayın ya da yazın; ölçüyü yerinde alıp net teklif hazırlayalım." crumbs={[{ href: '/iletisim', label: 'İletişim' }]} />
-  <section class="wrap grid gap-px bg-black/[0.07] py-0 sm:grid-cols-3">
-    {
-      [
-        { icon: 'phone', label: 'Telefon', value: site.phone, href: site.phoneHref },
-        { icon: 'mail', label: 'E-posta', value: site.email, href: mail },
-        { icon: 'pin', label: 'Adres', value: `${site.address.street}, ${site.address.district} / ${site.address.city}`, href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Neknape ${site.address.street} ${site.address.district} ${site.address.city}`)}` },
-      ].map((c, i) => (
-        <a href={c.href} class="group bg-white p-10 transition-colors hover:bg-mist" data-reveal style={`--i:${i}`} target={c.icon === 'pin' ? '_blank' : undefined} rel={c.icon === 'pin' ? 'noopener' : undefined}>
-          <Icon name={c.icon} size={30} stroke={1.5} class="text-brand" />
-          <p class="mt-8 text-ink-soft">{c.label}</p>
-          <p class="mt-1 text-xl font-semibold">{c.value}</p>
-        </a>
-      ))
-    }
+<BaseLayout title="İletişim" description={`${site.name} iletişim: ${site.phone}, ${site.email}, ${site.address.district} / ${site.address.city}. Ücretsiz keşif ve teklif.`}>
+  <!-- Üst bölüm: gerçek saha fotoğrafı üstünde iki tonlu başlık -->
+  <section class="relative overflow-hidden bg-night text-white">
+    <img src="/img/hero/endustriyel.webp" alt="" width="1920" height="1080" class="absolute inset-0 h-full w-full object-cover opacity-50" data-parallax="0.1" />
+    <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,11,13,.92)_0%,rgba(10,11,13,.6)_55%,rgba(10,11,13,.25)_100%)]"></div>
+    <div class="wrap relative pb-20 pt-16 lg:pb-32 lg:pt-24">
+      <nav aria-label="Konum" class="text-base text-white/70">
+        <ol class="flex flex-wrap items-center gap-2">
+          <li><a href="/" class="hover:text-white">Anasayfa</a></li>
+          <li aria-hidden="true">/</li>
+          <li><a href="/iletisim" aria-current="page" class="text-white">İletişim</a></li>
+        </ol>
+      </nav>
+      <Duo as="h1" light="Ölçüyü yerinde alalım," bold="net teklif verelim." size="xl" class="mt-6 max-w-4xl" />
+      <p class="mt-6 max-w-xl text-lg text-white/80" data-reveal>
+        Keşif ücretsiz. Kapınızı, zemini ve kullanım sıklığını yerinde inceliyor, size uygun sistemi ve fiyatı yazılı olarak iletiyoruz.
+      </p>
+      <div class="mt-10 flex flex-wrap items-center gap-6" data-reveal style="--i:1">
+        <a href={site.phoneHref} class="btn"><Icon name="phone" size={18} /> {site.phone}</a>
+        <a href="#kesif-formu" class="group inline-flex items-center gap-2 font-semibold">Formu doldurun <Icon name="arrow" size={18} class="rotate-90 text-brand transition-transform group-hover:translate-y-0.5" /></a>
+      </div>
+    </div>
   </section>
-  <section class="wrap py-20">
-    <!-- TODO: Teklif formu (form servisi seçilince). Şimdilik e-posta ve telefon. -->
-    <a href={mail} class="btn">E-posta ile teklif isteyin <Icon name="arrow" size={18} /></a>
+
+  <!-- İletişim kanalları + keşif formu -->
+  <section class="wrap grid gap-14 py-24 lg:grid-cols-12 lg:gap-16 lg:py-32">
+    <div class="lg:col-span-5">
+      <Duo light="Size en kolay" bold="hangisiyse." />
+      <ul class="mt-10 grid gap-px bg-black/[0.07]">
+        {
+          channels.map((c, i) => (
+            <li class="bg-white" data-reveal style={`--i:${i}`}>
+              <a
+                href={c.href}
+                target={c.external ? '_blank' : undefined}
+                rel={c.external ? 'noopener' : undefined}
+                class="group flex items-start gap-5 py-6 pr-2 transition-colors duration-300 hover:bg-mist sm:px-4"
+              >
+                <span class="grid h-12 w-12 shrink-0 place-items-center bg-mist text-brand transition-colors duration-300 group-hover:bg-brand group-hover:text-white">
+                  <Icon name={c.icon} size={22} stroke={1.6} />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm text-ink-soft">{c.label}</span>
+                  <span class="mt-0.5 block break-words text-lg font-semibold">{c.value}</span>
+                  <span class="mt-1 block text-[15px] text-ink-soft">{c.note}</span>
+                </span>
+                <Icon name="arrow-up-right" size={20} class="mt-1 shrink-0 text-ink-soft/40 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+
+    <div id="kesif-formu" class="scroll-mt-28 lg:col-span-7">
+      <div class="bg-mist p-6 sm:p-10 lg:p-12" data-reveal>
+        <h2 class="text-2xl font-semibold tracking-tight lg:text-3xl">Keşif / teklif talebi</h2>
+        <p class="mt-2 text-ink-soft">Birkaç bilgi yeterli; gerisini keşifte birlikte netleştiririz.</p>
+
+        <!-- TODO: Form servisi seçilince (ör. sunucu tarafı e-posta) action buraya bağlanacak.
+             Şimdilik gönderince ziyaretçinin e-posta uygulaması, alanlar doldurulmuş olarak açılır. -->
+        <form class="contact-form mt-8 grid gap-5 sm:grid-cols-2" data-contact-form data-to={site.email} novalidate>
+          <label class="field">
+            <span>Ad soyad <b aria-hidden="true">*</b></span>
+            <input name="ad" type="text" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>Telefon <b aria-hidden="true">*</b></span>
+            <input name="telefon" type="tel" autocomplete="tel" inputmode="tel" placeholder="05xx xxx xx xx" required />
+          </label>
+          <label class="field">
+            <span>E-posta</span>
+            <input name="eposta" type="email" autocomplete="email" />
+          </label>
+          <label class="field">
+            <span>İlçe / şehir</span>
+            <input name="ilce" type="text" autocomplete="address-level2" placeholder="Örn. Etimesgut / Ankara" />
+          </label>
+          <label class="field sm:col-span-2">
+            <span>İlgilendiğiniz ürün</span>
+            <select name="urun">
+              <option value="">Emin değilim, keşifte konuşalım</option>
+              {kategoriler.map((k) => <option value={k.data.title}>{k.data.title}</option>)}
+            </select>
+          </label>
+          <label class="field sm:col-span-2">
+            <span>Mesajınız</span>
+            <textarea name="mesaj" rows="4" placeholder="Kapı ölçüsü, kullanım yeri, varsa mevcut sistem…"></textarea>
+          </label>
+          <label class="flex items-start gap-3 text-[15px] text-ink-soft sm:col-span-2">
+            <input name="kvkk" type="checkbox" required class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
+            <span>Bilgilerimin keşif ve teklif için işlenmesini kabul ediyorum (KVKK). <b aria-hidden="true" class="text-brand">*</b></span>
+          </label>
+          <p class="text-[15px] font-medium text-brand sm:col-span-2" data-form-error role="alert" hidden></p>
+          <div class="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
+            <button type="submit" class="btn">Talebi gönder <Icon name="arrow" size={18} /></button>
+            <span class="text-sm text-ink-soft">Gönderince e-posta uygulamanız hazır mesajla açılır.</span>
+          </div>
+        </form>
+      </div>
+    </div>
   </section>
+
+  <!-- Harita -->
+  <section class="relative bg-night">
+    <div class="relative h-[420px] w-full overflow-hidden lg:h-[520px]">
+      <iframe
+        src={mapEmbed}
+        title={`Neknape konumu: ${address}`}
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        class="absolute inset-0 h-full w-full border-0 grayscale-[.85] contrast-[1.05]"
+      ></iframe>
+      <div class="wrap pointer-events-none absolute inset-x-0 bottom-0 pb-6 lg:bottom-auto lg:top-10 lg:flex lg:justify-end lg:pb-0">
+        <div class="pointer-events-auto max-w-sm bg-night p-7 text-white shadow-2xl" data-reveal>
+          <p class="text-sm text-white/60">Merkez ofis</p>
+          <p class="mt-1 text-lg font-semibold leading-snug">{address}</p>
+          <a href={mapLink} target="_blank" rel="noopener" class="group mt-5 inline-flex items-center gap-2 font-semibold">
+            Yol tarifi al <Icon name="arrow-up-right" size={18} class="text-brand transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Process />
 </BaseLayout>
+
+<style>
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  .field b {
+    color: var(--color-brand);
+    font-weight: 600;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.9rem;
+    font: inherit;
+    font-weight: 400;
+    font-size: 1rem;
+    color: var(--color-ink);
+    background: #fff;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: 0;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .field textarea {
+    resize: vertical;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: #9a9ea6;
+  }
+  .field input:focus,
+  .field select:focus,
+  .field textarea:focus {
+    outline: none;
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(143, 25, 35, 0.15);
+  }
+  .field [aria-invalid='true'] {
+    border-color: var(--color-brand);
+  }
+</style>
+
+<script>
+  // Form servisi gelene kadar: alanları doğrula, dolu bir e-posta taslağı aç.
+  const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
+  const error = document.querySelector<HTMLElement>('[data-form-error]');
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const fields = [...form.querySelectorAll<HTMLInputElement>('input, select, textarea')];
+    fields.forEach((f) => f.removeAttribute('aria-invalid'));
+    const bad = fields.filter((f) => !f.checkValidity());
+    if (bad.length) {
+      bad.forEach((f) => f.setAttribute('aria-invalid', 'true'));
+      if (error) {
+        error.hidden = false;
+        error.textContent = bad.some((f) => f.name === 'kvkk')
+          ? 'Lütfen zorunlu alanları doldurun ve KVKK onayını işaretleyin.'
+          : 'Lütfen ad soyad ve telefon alanlarını doldurun.';
+      }
+      bad[0].focus();
+      return;
+    }
+    if (error) error.hidden = true;
+    const d = new FormData(form);
+    const v = (k: string) => String(d.get(k) ?? '').trim();
+    const subject = `Keşif talebi: ${v('ad')}${v('urun') ? ` – ${v('urun')}` : ''}`;
+    const body = [
+      `Ad soyad: ${v('ad')}`,
+      `Telefon: ${v('telefon')}`,
+      v('eposta') ? `E-posta: ${v('eposta')}` : null,
+      v('ilce') ? `İlçe / şehir: ${v('ilce')}` : null,
+      `Ürün: ${v('urun') || 'Belirtilmedi'}`,
+      '',
+      v('mesaj'),
+      '',
+      'KVKK onayı verildi.',
+    ]
+      .filter((l) => l !== null)
+      .join('\n');
+    window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  });
+</script>
