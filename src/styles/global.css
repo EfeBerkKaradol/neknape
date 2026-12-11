@@ -21,6 +21,7 @@ html {
 }
 body {
   font-feature-settings: 'cv11', 'ss01';
+  overflow-x: clip; /* tam genişliğe taşan şeritler yatay kaydırma çubuğu açmasın */
 }
 
 /* Ortak sayfa kabı: tek dış boşluk ölçüsü */

@@ -115,6 +115,71 @@ function setupHero() {
   show(0);
 }
 
+/* ---------- Kendi kendine yavaşça kayan şerit (anasayfa ürünleri) ---------- */
+// Kartlar iki kez dizilir; ilk tur bitince konum sessizce başa sarılır, şerit hiç bitmez.
+// Fare üstündeyken, dokunurken, klavye odağındayken ve elle kaydırdıktan kısa süre sonrasına kadar durur.
+function setupSlider() {
+  document.querySelectorAll<HTMLElement>('[data-slider]').forEach((root) => {
+    const track = root.querySelector<HTMLElement>('[data-slider-track]')!;
+    const cards = [...track.querySelectorAll<HTMLElement>('[data-slide-card]')];
+    const count = cards.length / 2;
+    const SPEED = 28; // px/sn
+    let pos = track.scrollLeft;
+    let hold = 0; // bu zamana kadar bekle
+    let hover = false;
+    let visible = false;
+    let last = 0;
+
+    const loopWidth = () => cards[count].offsetLeft - cards[0].offsetLeft;
+    const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+    const pause = (ms: number) => (hold = performance.now() + ms);
+    const wrap = () => {
+      const w = loopWidth();
+      if (track.scrollLeft >= w) track.scrollLeft -= w;
+      else if (track.scrollLeft <= 0 && w) track.scrollLeft += w;
+      pos = track.scrollLeft;
+    };
+
+    const go = (dir: number) => {
+      pause(4000);
+      wrap();
+      track.scrollBy({ left: dir * step(), behavior: reduce ? 'auto' : 'smooth' });
+    };
+    root.querySelector('[data-slider-prev]')?.addEventListener('click', () => go(-1));
+    root.querySelector('[data-slider-next]')?.addEventListener('click', () => go(1));
+    track.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    });
+
+    root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') hover = true; });
+    root.addEventListener('pointerleave', () => { hover = false; pos = track.scrollLeft; });
+    track.addEventListener('pointerdown', () => pause(3000));
+    track.addEventListener('touchstart', () => pause(3000), { passive: true });
+    track.addEventListener('wheel', () => pause(2500), { passive: true });
+    root.addEventListener('focusin', () => pause(1e9));
+    root.addEventListener('focusout', () => pause(1500));
+    // elle kaydırma bitince sonsuz döngüyü koru
+    track.addEventListener('scroll', () => { if (performance.now() < hold || hover) wrap(); }, { passive: true });
+
+    if (reduce) return;
+    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(root);
+    const tick = (t: number) => {
+      const dt = Math.min(0.05, (t - (last || t)) / 1000);
+      last = t;
+      if (visible && !hover && t > hold && !document.hidden) {
+        if (Math.abs(track.scrollLeft - pos) > 2) pos = track.scrollLeft; // elle kaydırıldıysa oradan devam
+        pos += SPEED * dt;
+        const w = loopWidth();
+        if (pos >= w) pos -= w;
+        track.scrollLeft = pos;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+}
+
 /* ---------- Kaydırmaya bağlı sahneler (tek rAF döngüsü) ---------- */
 type Scene = () => void;
 const scenes: Scene[] = [];
@@ -134,34 +199,6 @@ function setupExpand() {
       media.style.clipPath = `inset(${inset}% ${inset}% ${inset * 0.4}% ${inset}% round ${radius}px)`;
       const img = media.querySelector<HTMLElement>('img');
       if (img) img.style.transform = `scale(${1.15 - p * 0.15})`;
-    });
-  });
-}
-
-// Pinlenmiş yatay kaydırma: dikey kaydırma kartları yana taşır
-function setupHorizontal() {
-  document.querySelectorAll<HTMLElement>('[data-hscroll]').forEach((section) => {
-    const track = section.querySelector<HTMLElement>('[data-hscroll-track]');
-    const bar = section.querySelector<HTMLElement>('[data-hscroll-bar]');
-    if (!track) return;
-    const size = () => {
-      if (window.innerWidth < 1024) {
-        section.style.height = '';
-        track.style.transform = '';
-        return 0;
-      }
-      const distance = Math.max(0, track.scrollWidth - window.innerWidth + 64);
-      section.style.height = `${window.innerHeight + distance}px`;
-      return distance;
-    };
-    let distance = size();
-    window.addEventListener('resize', () => (distance = size()));
-    scenes.push(() => {
-      if (!distance) return;
-      const r = section.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / distance));
-      track.style.transform = `translate3d(${-p * distance}px,0,0)`;
-      if (bar) bar.style.transform = `scaleX(${p})`;
     });
   });
 }
@@ -318,7 +355,7 @@ setupReveal();
 setupOdometers();
 setupHero();
 setupExpand();
-setupHorizontal();
+setupSlider();
 setupParallax();
 setupDoorReveal();
 runScenes();

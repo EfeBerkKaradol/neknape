@@ -5,8 +5,10 @@ import Icon from '../Icon.astro';
 
 interface Props {
   heading?: boolean;
+  // Anasayfada kendi kendine yavaşça kayan şerit; ürünler sayfasında ızgara
+  slider?: boolean;
 }
-const { heading = true } = Astro.props;
+const { heading = true, slider = false } = Astro.props;
 const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
 ---
 
@@ -21,34 +23,93 @@ const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.o
       </div>
     )
   }
-  <ul class="grid gap-px bg-black/[0.07] sm:grid-cols-2 lg:grid-cols-4">
-    {
-      kategoriler.map((k, i) => (
-        <li class="bg-white" data-reveal style={`--i:${i % 4}`}>
-          <a href={`/urunler/${k.id}`} class="group relative flex h-full flex-col overflow-hidden p-7 transition-colors duration-300 hover:bg-night hover:text-white">
-            {k.data.cover && (
-              <img src={k.data.cover} alt="" width="1200" height="350" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-25" />
-            )}
-            <span class="relative flex items-start justify-between">
-              <Icon name={k.id} size={30} stroke={1.5} class="text-brand transition-colors group-hover:text-white" />
-              <Icon name="arrow-up-right" size={20} class="text-ink-soft/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-            </span>
-            <h3 class="relative mt-10 text-lg font-semibold">{k.data.title}</h3>
-            {k.data.summary && <p class="relative mt-2 text-base text-ink-soft transition-colors group-hover:text-white/75">{k.data.summary}</p>}
+  {
+    slider ? (
+      <div class="relative" data-slider>
+        <div class="slider-track flex gap-4 overflow-x-auto pb-2" data-slider-track tabindex="0" aria-label="Ürün grupları, yana kaydırılabilir">
+          {[...kategoriler, ...kategoriler].map((k, i) => {
+            const clone = i >= kategoriler.length;
+            return (
+              <a
+                href={`/urunler/${k.id}`}
+                class="group flex w-[78vw] shrink-0 flex-col overflow-hidden bg-mist transition-colors duration-300 hover:bg-night hover:text-white sm:w-[300px]"
+                aria-hidden={clone ? 'true' : undefined}
+                tabindex={clone ? -1 : undefined}
+                data-slide-card
+              >
+                <span class="block aspect-[16/9] overflow-hidden bg-black/5">
+                  {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" draggable="false" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+                </span>
+                <span class="flex flex-1 flex-col p-6">
+                  <span class="flex items-start justify-between">
+                    <h3 class="text-lg font-semibold leading-snug">{k.data.title}</h3>
+                    <Icon name="arrow-up-right" size={20} class="mt-0.5 shrink-0 text-ink-soft/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                  </span>
+                  {k.data.summary && <span class="mt-2 line-clamp-3 text-[15px] text-ink-soft transition-colors group-hover:text-white/75">{k.data.summary}</span>}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+        <div class="mt-8 flex items-center justify-between gap-6">
+          <a href="/iletisim" class="group inline-flex items-center gap-2 font-semibold text-brand">
+            Hangisi size uygun? Ücretsiz keşifte birlikte seçelim
+            <Icon name="arrow" size={18} class="transition-transform group-hover:translate-x-1" />
           </a>
-        </li>
-      ))
-    }
-    <li class="bg-brand text-white">
-      <a href="/iletisim" class="group flex h-full flex-col justify-between p-7">
-        <Icon name="arrow-up-right" size={30} class="self-end transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-        <span>
-          <span class="block text-lg font-semibold">Hangisi size uygun?</span>
-          <span class="mt-2 block text-base text-white/80">Ücretsiz keşifte birlikte seçelim.</span>
-        </span>
-      </a>
-    </li>
-    <li class="hidden bg-white lg:block"></li>
-    <li class="hidden bg-white lg:block"></li>
-  </ul>
+          <div class="flex shrink-0 gap-2">
+            <button type="button" class="grid h-11 w-11 place-items-center border border-black/15 transition-colors hover:bg-night hover:text-white" data-slider-prev aria-label="Önceki ürünler">
+              <Icon name="arrow" size={18} class="rotate-180" />
+            </button>
+            <button type="button" class="grid h-11 w-11 place-items-center border border-black/15 transition-colors hover:bg-night hover:text-white" data-slider-next aria-label="Sonraki ürünler">
+              <Icon name="arrow" size={18} />
+            </button>
+          </div>
+        </div>
+      </div>
+    ) : (
+        <ul class="grid gap-px bg-black/[0.07] sm:grid-cols-2 lg:grid-cols-4">
+          {
+            kategoriler.map((k, i) => (
+              <li class="bg-white" data-reveal style={`--i:${i % 4}`}>
+                <a href={`/urunler/${k.id}`} class="group relative flex h-full flex-col overflow-hidden p-7 transition-colors duration-300 hover:bg-night hover:text-white">
+                  {k.data.cover && (
+                    <img src={k.data.cover} alt="" width="1200" height="350" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-25" />
+                  )}
+                  <span class="relative flex items-start justify-between">
+                    <Icon name={k.id} size={30} stroke={1.5} class="text-brand transition-colors group-hover:text-white" />
+                    <Icon name="arrow-up-right" size={20} class="text-ink-soft/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                  </span>
+                  <h3 class="relative mt-10 text-lg font-semibold">{k.data.title}</h3>
+                  {k.data.summary && <p class="relative mt-2 text-base text-ink-soft transition-colors group-hover:text-white/75">{k.data.summary}</p>}
+                </a>
+              </li>
+            ))
+          }
+          <li class="bg-brand text-white">
+            <a href="/iletisim" class="group flex h-full flex-col justify-between p-7">
+              <Icon name="arrow-up-right" size={30} class="self-end transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+              <span>
+                <span class="block text-lg font-semibold">Hangisi size uygun?</span>
+                <span class="mt-2 block text-base text-white/80">Ücretsiz keşifte birlikte seçelim.</span>
+              </span>
+            </a>
+          </li>
+          <li class="hidden bg-white lg:block"></li>
+          <li class="hidden bg-white lg:block"></li>
+        </ul>
+    )
+  }
 </section>
+
+<style>
+  /* Şerit sayfa kabının dışına, ekranın iki kenarına kadar taşar */
+  .slider-track {
+    margin-inline: calc(50% - 50vw);
+    padding-inline: calc(50vw - 50%);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+  .slider-track::-webkit-scrollbar {
+    display: none;
+  }
+</style>

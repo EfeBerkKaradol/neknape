@@ -4,15 +4,17 @@ import Duo from '../Duo.astro';
 import Icon from '../Icon.astro';
 ---
 
-<section class="bg-night pt-24 text-white lg:pt-32" data-expand>
-  <div class="wrap text-center">
-    <Duo light="Sözle değil," bold="sahada anlatıyoruz" size="xl" class="mx-auto" />
-    <p class="mx-auto mt-6 max-w-xl text-lg text-white/75" data-reveal>
-      Konut projelerinden savunma sanayi tesislerine, kurduğumuz her kapı kendi ekibimizin işi.
-    </p>
-  </div>
-  <div class="relative mt-16 aspect-[16/9] max-h-[88vh] w-full overflow-hidden lg:mt-20" data-expand-media>
+<section class="bg-night pt-10 text-white lg:pt-14" data-expand>
+  <!-- Başlık görselin üstünde; görsel kaydırınca kenarlardan açılarak tam genişliğe büyür -->
+  <div class="relative aspect-[4/5] max-h-[92vh] w-full overflow-hidden sm:aspect-[16/9]" data-expand-media>
     <img src="/img/hero/depo.webp" alt="Bir depo binasında yan yana sıralanmış kırmızı seksiyonel kapılar" width="1920" height="1080" class="h-full w-full object-cover" loading="lazy" />
+    <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,11,13,.72)_0%,rgba(10,11,13,.35)_45%,rgba(10,11,13,.1)_70%,rgba(17,18,21,.85)_100%)]"></div>
+    <div class="wrap absolute inset-x-0 top-0 pt-[12%] text-center sm:pt-[7%]">
+      <Duo light="Sözle değil," bold="sahada anlatıyoruz" size="xl" class="mx-auto [text-shadow:0_2px_24px_rgba(0,0,0,.35)]" />
+      <p class="mx-auto mt-5 max-w-xl text-lg text-white/85" data-reveal>
+        Konut projelerinden savunma sanayi tesislerine, kurduğumuz her kapı kendi ekibimizin işi.
+      </p>
+    </div>
   </div>
   <div class="wrap grid gap-10 py-20 lg:grid-cols-12 lg:items-end lg:py-28">
     <div class="lg:col-span-7">
