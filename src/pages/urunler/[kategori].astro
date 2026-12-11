@@ -1,11 +1,14 @@
 ---
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import PageHero from '@/components/PageHero.astro';
+import ProductHero from '@/components/ProductHero.astro';
+import QuoteCard from '@/components/QuoteCard.astro';
+import Products from '@/components/home/Products.astro';
+import Process from '@/components/home/Process.astro';
 import CtaBand from '@/components/home/CtaBand.astro';
 import Icon from '@/components/Icon.astro';
 import { urunUrl } from '@/lib/urls';
-import { site } from '@/data/site';
+import { hasBody } from '@/lib/content';
 
 export async function getStaticPaths() {
   const kategoriler = await getCollection('kategoriler');
@@ -15,25 +18,37 @@ export async function getStaticPaths() {
 const { kategori } = Astro.props as { kategori: CollectionEntry<'kategoriler'> };
 const { Content } = await render(kategori);
 const urunler = (await getCollection('urunler', (u) => u.data.kategori.id === kategori.id)).sort((a, b) => a.data.order - b.data.order);
-const diger = (await getCollection('kategoriler')).filter((k) => k.id !== kategori.id).sort((a, b) => a.data.order - b.data.order);
+const { title, summary, cover } = kategori.data;
 ---
 
-<BaseLayout title={kategori.data.title} description={kategori.data.summary}>
-  <PageHero title={kategori.data.title} lead={kategori.data.summary} image={kategori.data.cover} crumbs={[{ href: '/urunler', label: 'Ürünler' }, { href: `/urunler/${kategori.id}`, label: kategori.data.title }]} />
+<BaseLayout title={title} description={summary}>
+  <ProductHero eyebrow="Ürün grubu" title={title} lead={summary} image={cover} crumbs={[{ href: '/urunler', label: 'Ürünler' }, { href: `/urunler/${kategori.id}`, label: title }]} />
 
-  <section class="wrap grid gap-14 py-20 lg:grid-cols-12 lg:py-28">
+  <section class="wrap grid gap-12 py-20 lg:grid-cols-12 lg:gap-16 lg:py-28">
     <div class="lg:col-span-7">
-      <div class="prose-nk"><Content /></div>
+      <h2 class="duo"><span class="l">{title}</span><span class="b">hakkında.</span></h2>
+      {
+        hasBody(kategori.body) ? (
+          <div class="prose-nk mt-8 text-lg"><Content /></div>
+        ) : (
+          <p class="mt-8 text-lg text-ink-soft">{summary} Keşifte girişinizi yerinde inceleyip ölçü, kullanım sıklığı ve zemine göre doğru sistemi birlikte seçiyoruz.</p>
+        )
+      }
+
       {
         urunler.length > 0 && (
-          <div class="mt-12">
+          <div class="mt-14">
             <h2 class="text-2xl font-semibold tracking-tight">Bu gruptaki ürünler</h2>
-            <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+            <ul class="mt-6 grid gap-px bg-black/[0.07]">
               {urunler.map((u, i) => (
-                <li data-reveal style={`--i:${i}`}>
-                  <a href={urunUrl(u)} class="group flex items-center justify-between gap-4 bg-mist p-6 transition-colors hover:bg-night hover:text-white">
-                    <span class="font-semibold">{u.data.title}</span>
-                    <Icon name="arrow" size={18} class="text-brand transition-transform group-hover:translate-x-1" />
+                <li class="bg-white" data-reveal style={`--i:${i}`}>
+                  <a href={urunUrl(u)} class="group flex min-h-16 items-center gap-5 py-5 pr-2 transition-colors duration-300 hover:bg-mist sm:px-4">
+                    <span class="w-8 shrink-0 text-2xl font-extralight tabular-nums text-ink-soft/60 transition-colors group-hover:text-brand">{String(i + 1).padStart(2, '0')}</span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block text-lg font-semibold">{u.data.title}</span>
+                      {u.data.summary && <span class="mt-0.5 block text-[15px] text-ink-soft">{u.data.summary}</span>}
+                    </span>
+                    <Icon name="arrow" size={20} class="shrink-0 text-brand transition-transform group-hover:translate-x-1" />
                   </a>
                 </li>
               ))}
@@ -43,21 +58,11 @@ const diger = (await getCollection('kategoriler')).filter((k) => k.id !== katego
       }
     </div>
     <aside class="lg:col-span-4 lg:col-start-9">
-      <div class="bg-night p-8 text-white lg:sticky lg:top-28">
-        <p class="text-2xl font-semibold leading-tight">Ücretsiz keşif ve net teklif</p>
-        <p class="mt-3 text-white/75">{kategori.data.title} için ölçüyü yerinde alalım, size uygun sistemi birlikte seçelim.</p>
-        <a href="/iletisim" class="btn mt-7 w-full justify-center">Teklif Al <Icon name="arrow" size={18} /></a>
-        <a href={site.phoneHref} class="mt-4 flex items-center justify-center gap-2 font-semibold"><Icon name="phone" size={18} class="text-brand" />{site.phone}</a>
-      </div>
-      <nav aria-label="Diğer ürün grupları" class="mt-8">
-        <p class="font-semibold">Diğer ürün grupları</p>
-        <ul class="mt-3">
-          {diger.map((k) => (
-            <li><a href={`/urunler/${k.id}`} class="flex items-center gap-3 py-2 text-base text-ink-soft transition-colors hover:text-brand"><Icon name={k.id} size={18} class="text-brand" />{k.data.title}</a></li>
-          ))}
-        </ul>
-      </nav>
+      <QuoteCard title="Ücretsiz keşif ve net teklif" text={`${title} için ölçüyü yerinde alalım, size uygun sistemi birlikte seçelim.`} />
     </aside>
   </section>
+
+  <Process />
+  <Products slider exclude={kategori.id} light="Diğer" bold="ürün gruplarımız." lead="Aynı ekip, aynı servis anlayışı: girişinizin ihtiyacına göre diğer sistemlerimize de göz atın." />
   <CtaBand />
 </BaseLayout>

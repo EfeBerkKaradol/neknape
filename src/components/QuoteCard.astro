@@ -1,0 +1,28 @@
+---
+// Teklif kartı: masaüstünde yan sütunda yapışık durur, telefonda içeriğin arasında düz bir blok olur.
+import Icon from './Icon.astro';
+import { site, promises } from '@/data/site';
+
+interface Props {
+  title: string;
+  text?: string;
+}
+const { title, text } = Astro.props;
+---
+
+<div class="bg-night p-7 text-white sm:p-8 lg:sticky lg:top-28">
+  <p class="text-2xl font-semibold leading-tight">{title}</p>
+  {text && <p class="mt-3 text-white/75">{text}</p>}
+  <ul class="mt-6 grid gap-3 border-t border-white/10 pt-6 text-[15px] text-white/85">
+    {
+      promises.map((p) => (
+        <li class="flex items-center gap-3">
+          <Icon name={p.icon} size={18} class="shrink-0 text-[#e0606b]" />
+          {p.label}
+        </li>
+      ))
+    }
+  </ul>
+  <a href="/iletisim" class="btn mt-7 w-full justify-center">Teklif al <Icon name="arrow" size={18} /></a>
+  <a href={site.phoneHref} class="mt-3 flex min-h-11 items-center justify-center gap-2 font-semibold"><Icon name="phone" size={18} class="text-[#e0606b]" />{site.phone}</a>
+</div>

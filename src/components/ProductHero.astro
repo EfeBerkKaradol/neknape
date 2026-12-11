@@ -1,0 +1,59 @@
+---
+// Ürün ve kategori sayfalarının üst bölümü: solda başlık, sağda ürün fotoğrafı.
+// Ürün görselleri 1200x350 kaynaklı; 16:9 kırpılıp en fazla ~620 px genişlikte çizilir, böylece bulanıklaşmaz.
+import Icon from './Icon.astro';
+import { site } from '@/data/site';
+
+interface Props {
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  image?: string;
+  crumbs?: { href: string; label: string }[];
+}
+const { eyebrow, title, lead, image, crumbs = [] } = Astro.props;
+---
+
+<section class="relative overflow-hidden bg-night text-white">
+  <div class="wrap grid gap-10 pb-16 pt-10 lg:grid-cols-12 lg:items-center lg:gap-12 lg:pb-24 lg:pt-16">
+    <div class="lg:col-span-6">
+      <nav aria-label="Konum" class="text-[15px] text-white/60">
+        <ol class="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <li><a href="/" class="hover:text-white">Anasayfa</a></li>
+          {
+            crumbs.map((c, i) => (
+              <>
+                <li aria-hidden="true">/</li>
+                <li>
+                  <a href={c.href} class:list={['hover:text-white', i === crumbs.length - 1 && 'text-white']} aria-current={i === crumbs.length - 1 ? 'page' : undefined}>
+                    {c.label}
+                  </a>
+                </li>
+              </>
+            ))
+          }
+        </ol>
+      </nav>
+      {eyebrow && <p class="mt-8 text-[15px] font-semibold uppercase tracking-[0.14em] text-[#e0606b]" data-reveal>{eyebrow}</p>}
+      <h1 class:list={['text-balance text-[clamp(2.2rem,1.5rem+2.8vw,4rem)] font-bold leading-[1.05] tracking-tight', eyebrow ? 'mt-3' : 'mt-8']} data-reveal>{title}</h1>
+      {lead && <p class="mt-5 max-w-xl text-lg text-white/75" data-reveal style="--i:1">{lead}</p>}
+      <div class="mt-9 flex flex-wrap items-center gap-x-6 gap-y-4" data-reveal style="--i:2">
+        <a href="/iletisim" class="btn">Ücretsiz keşif <Icon name="arrow" size={18} /></a>
+        <a href={site.phoneHref} class="flex min-h-11 items-center gap-3">
+          <span class="grid h-11 w-11 place-items-center rounded-full bg-white/10"><Icon name="phone" size={18} /></span>
+          <span class="font-semibold">{site.phone}</span>
+        </a>
+      </div>
+    </div>
+    {
+      image && (
+        <div class="lg:col-span-6" data-reveal style="--i:1">
+          <div class="relative mx-auto aspect-[16/9] w-full max-w-[640px] overflow-hidden lg:ml-auto lg:mr-0">
+            <img src={image} alt={title} width="622" height="350" class="h-full w-full object-cover" fetchpriority="high" />
+            <span class="absolute inset-0 ring-1 ring-inset ring-white/10" aria-hidden="true"></span>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</section>

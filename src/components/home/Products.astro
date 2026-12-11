@@ -5,21 +5,38 @@ import Icon from '../Icon.astro';
 
 interface Props {
   heading?: boolean;
+  light?: string;
+  bold?: string;
+  lead?: string;
   // Anasayfada kendi kendine yavaşça kayan şerit; ürünler sayfasında ızgara
   slider?: boolean;
+  // Kategori sayfasında o kategoriyi listeden çıkar
+  exclude?: string;
+  class?: string;
 }
-const { heading = true, slider = false } = Astro.props;
-const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
+const {
+  heading = true,
+  light = 'Her giriş için',
+  bold = 'doğru kapı.',
+  lead = '13 ürün grubunda keşif, montaj, bakım ve teknik servis. Hepsini aynı ekip yapıyor.',
+  slider = false,
+  exclude,
+  class: cls,
+} = Astro.props;
+const kategoriler = (await getCollection('kategoriler')).filter((k) => k.id !== exclude).sort((a, b) => a.data.order - b.data.order);
+
+// Izgarada son satır boş kalmasın: "Hangisi size uygun?" kartı kalan hücreleri doldurur
+const n = kategoriler.length;
+const fill = (cols: number) => (cols - (n % cols)) % cols || cols;
+const ctaSpan = `--s1:1;--s2:${fill(2)};--s3:${fill(3)};--s4:${fill(4)}`;
 ---
 
-<section class="wrap py-24 lg:py-32">
+<section class:list={['wrap py-24 lg:py-32', cls]}>
   {
     heading && (
-      <div class="mb-14 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-        <Duo light="Her giriş için" bold="doğru kapı." />
-        <p class="max-w-md text-ink-soft" data-reveal>
-          13 ürün grubunda keşif, montaj, bakım ve teknik servis. Hepsini aynı ekip yapıyor.
-        </p>
+      <div class="mb-12 flex flex-col gap-6 lg:mb-14 lg:flex-row lg:items-end lg:justify-between">
+        <Duo light={light} bold={bold} />
+        {lead && <p class="max-w-md text-ink-soft" data-reveal>{lead}</p>}
       </div>
     )
   }
@@ -32,7 +49,7 @@ const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.o
             return (
               <a
                 href={`/urunler/${k.id}`}
-                class="group flex w-[78vw] shrink-0 flex-col overflow-hidden bg-mist transition-colors duration-300 hover:bg-night hover:text-white sm:w-[300px]"
+                class="group flex w-[78vw] max-w-[320px] shrink-0 flex-col overflow-hidden bg-mist transition-colors duration-300 hover:bg-night hover:text-white sm:w-[300px]"
                 aria-hidden={clone ? 'true' : undefined}
                 tabindex={clone ? -1 : undefined}
                 data-slide-card
@@ -41,7 +58,7 @@ const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.o
                   {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" draggable="false" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
                 </span>
                 <span class="flex flex-1 flex-col p-6">
-                  <span class="flex items-start justify-between">
+                  <span class="flex items-start justify-between gap-3">
                     <h3 class="text-lg font-semibold leading-snug">{k.data.title}</h3>
                     <Icon name="arrow-up-right" size={20} class="mt-0.5 shrink-0 text-ink-soft/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
                   </span>
@@ -52,9 +69,9 @@ const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.o
           })}
         </div>
         <div class="mt-8 flex items-center justify-between gap-6">
-          <a href="/iletisim" class="group inline-flex items-center gap-2 font-semibold text-brand">
+          <a href="/iletisim" class="group inline-flex min-h-11 items-center gap-2 font-semibold text-brand">
             Hangisi size uygun? Ücretsiz keşifte birlikte seçelim
-            <Icon name="arrow" size={18} class="transition-transform group-hover:translate-x-1" />
+            <Icon name="arrow" size={18} class="shrink-0 transition-transform group-hover:translate-x-1" />
           </a>
           <div class="hidden shrink-0 gap-2 sm:flex">
             <button type="button" class="grid h-11 w-11 place-items-center border border-black/15 transition-colors hover:bg-night hover:text-white" data-slider-prev aria-label="Önceki ürünler">
@@ -67,36 +84,33 @@ const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.o
         </div>
       </div>
     ) : (
-        <ul class="grid gap-px bg-black/[0.07] sm:grid-cols-2 lg:grid-cols-4">
-          {
-            kategoriler.map((k, i) => (
-              <li class="bg-white" data-reveal style={`--i:${i % 4}`}>
-                <a href={`/urunler/${k.id}`} class="group relative flex h-full flex-col overflow-hidden p-7 transition-colors duration-300 hover:bg-night hover:text-white">
-                  {k.data.cover && (
-                    <img src={k.data.cover} alt="" width="1200" height="350" loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-25" />
-                  )}
-                  <span class="relative flex items-start justify-between">
-                    <Icon name={k.id} size={30} stroke={1.5} class="text-brand transition-colors group-hover:text-white" />
-                    <Icon name="arrow-up-right" size={20} class="text-ink-soft/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
-                  </span>
-                  <h3 class="relative mt-10 text-lg font-semibold">{k.data.title}</h3>
-                  {k.data.summary && <p class="relative mt-2 text-base text-ink-soft transition-colors group-hover:text-white/75">{k.data.summary}</p>}
-                </a>
-              </li>
-            ))
-          }
-          <li class="bg-brand text-white">
-            <a href="/iletisim" class="group flex h-full flex-col justify-between p-7">
-              <Icon name="arrow-up-right" size={30} class="self-end transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
-              <span>
-                <span class="block text-lg font-semibold">Hangisi size uygun?</span>
-                <span class="mt-2 block text-base text-white/80">Ücretsiz keşifte birlikte seçelim.</span>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        {kategoriler.map((k, i) => (
+          <li data-reveal style={`--i:${i % 4}`}>
+            <a href={`/urunler/${k.id}`} class="group flex h-full flex-col overflow-hidden bg-mist transition-colors duration-300 hover:bg-night hover:text-white">
+              <span class="block aspect-[16/9] overflow-hidden bg-black/5">
+                {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+              </span>
+              <span class="flex flex-1 flex-col p-6">
+                <span class="flex items-start justify-between gap-3">
+                  <h3 class="text-lg font-semibold leading-snug">{k.data.title}</h3>
+                  <Icon name="arrow-up-right" size={20} class="mt-0.5 shrink-0 text-ink-soft/50 transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                </span>
+                {k.data.summary && <span class="mt-2 text-[15px] text-ink-soft transition-colors group-hover:text-white/75">{k.data.summary}</span>}
               </span>
             </a>
           </li>
-          <li class="hidden bg-white lg:block"></li>
-          <li class="hidden bg-white lg:block"></li>
-        </ul>
+        ))}
+        <li class="grid-cta" style={ctaSpan}>
+          <a href="/iletisim" class="group flex h-full min-h-48 flex-col justify-between gap-8 bg-brand p-7 text-white transition-colors hover:bg-brand-dark">
+            <Icon name="arrow-up-right" size={30} class="self-end transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
+            <span>
+              <span class="block text-xl font-semibold">Hangisi size uygun?</span>
+              <span class="mt-2 block text-white/80">Ücretsiz keşifte ihtiyacınızı yerinde görüp birlikte seçelim.</span>
+            </span>
+          </a>
+        </li>
+      </ul>
     )
   }
 </section>
@@ -111,5 +125,23 @@ const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.o
   }
   .slider-track::-webkit-scrollbar {
     display: none;
+  }
+  .grid-cta {
+    grid-column: span var(--s1);
+  }
+  @media (min-width: 40rem) {
+    .grid-cta {
+      grid-column: span var(--s2);
+    }
+  }
+  @media (min-width: 64rem) {
+    .grid-cta {
+      grid-column: span var(--s3);
+    }
+  }
+  @media (min-width: 80rem) {
+    .grid-cta {
+      grid-column: span var(--s4);
+    }
   }
 </style>

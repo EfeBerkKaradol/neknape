@@ -163,3 +163,13 @@ body {
 .prose-nk ul { list-style: square; padding-left: 1.2em; }
 .prose-nk ul li::marker { color: var(--color-brand); }
 .prose-nk a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Dokunmatik ekranlarda metin bağlantıları da rahat basılabilsin (en az 44 px) */
+@media (pointer: coarse) {
+  main a.inline-flex,
+  footer li > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

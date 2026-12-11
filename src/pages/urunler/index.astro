@@ -2,11 +2,13 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import PageHero from '@/components/PageHero.astro';
 import Products from '@/components/home/Products.astro';
+import Process from '@/components/home/Process.astro';
 import CtaBand from '@/components/home/CtaBand.astro';
 ---
 
 <BaseLayout title="Ürünler" description="Neknape ürün grupları: garaj ve endüstriyel kapılar, kepenk, panjur, bariyer, fotoselli kapılar, hızlı PVC kapı, yangın kapısı, road blocker ve daha fazlası.">
-  <PageHero title="Ürünlerimiz" lead="13 ürün grubunda keşif, montaj, bakım ve teknik servis. Hepsini aynı ekip yapıyor." crumbs={[{ href: '/urunler', label: 'Ürünler' }]} />
-  <Products heading={false} />
+  <PageHero title="Ürünlerimiz" lead="13 ürün grubunda keşif, montaj, bakım ve teknik servis. Hepsini aynı ekip yapıyor." image="/img/hero/depo.webp" crumbs={[{ href: '/urunler', label: 'Ürünler' }]} />
+  <Products light="Her giriş için" bold="doğru kapı." lead="Bir ürün grubuna tıklayın; açıklamasını, alt ürünlerini ve teklif seçeneklerini görün." />
+  <Process />
   <CtaBand />
 </BaseLayout>
