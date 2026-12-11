@@ -1,0 +1,222 @@
+---
+// Kaydırdıkça gerçek bir kapı fotoğrafının kanadı rayında yukarı kalkar, içeriden ışık sızar,
+// kamera açıklıktan içeri girer ve firmanın sözü belirir. Sahne motion.ts > setupDoorReveal'da.
+// Fotoğraf dümdüz karşıdan çekilmiş olmalı; açıklığın fotoğraftaki yeri aşağıdaki oranlarla verilir.
+import Icon from '../Icon.astro';
+
+const photo = {
+  src: '/img/tanitim/kapi.webp',
+  srcset: '/img/tanitim/kapi-1200.webp 1200w, /img/tanitim/kapi.webp 1920w',
+  leaf: '/img/tanitim/kapi-kanat.webp',
+  leafSrcset: '/img/tanitim/kapi-kanat-1030.webp 1030w, /img/tanitim/kapi-kanat.webp 1650w',
+  width: 2400,
+  height: 1852,
+  // Kapı kanadının fotoğraftaki yeri (0-1 arası): sol, üst, genişlik, yükseklik
+  opening: { x: 0.069167, y: 0.312095, w: 0.85875, h: 0.488661 },
+};
+// Lentonun kanada düşen gölgesi. Kanat dokusu bu gölge silinerek ayrı kaydedildi;
+// gölge burada sabit durur, kanat altından kayıp geçer. Satır satır fotoğraftan ölçüldü.
+const lintelShadow =
+  'linear-gradient(180deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.85) 3.3%,rgba(0,0,0,.79) 4.6%,rgba(0,0,0,.76) 6.6%,rgba(0,0,0,.71) 8%,rgba(0,0,0,.69) 10%,rgba(0,0,0,.68) 13.3%,rgba(0,0,0,.66) 16.6%,rgba(0,0,0,.65) 20.5%,rgba(0,0,0,.63) 23.2%,rgba(0,0,0,.54) 23.9%,rgba(0,0,0,.2) 24.5%,rgba(0,0,0,.04) 25.4%,rgba(0,0,0,0) 26.5%)';
+const { x, y, w, h } = photo.opening;
+const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+const box = `left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)}`;
+---
+
+<section class="door-reveal relative bg-night text-white" aria-labelledby="soz-baslik" data-door-reveal>
+  <div class="door-pin" data-door-pin>
+    <div class="door-stage" data-door-stage data-aspect={photo.width / photo.height} data-open={`${x},${y},${w},${h}`}>
+      <!-- 1. Kapının durduğu duvar: fotoğrafın tamamı -->
+      <img src={photo.src} srcset={photo.srcset} sizes="(max-width: 900px) 1200px, 100vw" alt="" width={photo.width} height={photo.height} class="absolute inset-0 h-full w-full" decoding="async" />
+
+      <!-- 2. Açıklığın içi: karanlık garaj, tavanda lamba -->
+      <div class="door-inside" style={box} aria-hidden="true">
+        <span class="door-inside-glow" data-door-glow></span>
+      </div>
+
+      <!-- 3. Kalkan kanat: fotoğraftan kesilmiş kanat, açıklığın içinde yukarı kayar -->
+      <div class="door-leaf-clip" style={box} aria-hidden="true">
+        <div class="door-leaf" data-door-leaf>
+          <img src={photo.leaf} srcset={photo.leafSrcset} sizes="(max-width: 900px) 1030px, 86vw" alt="" class="h-full w-full" decoding="async" />
+          <span class="door-leaf-edge"></span>
+        </div>
+        <span class="absolute inset-0" style={`background:${lintelShadow}`}></span>
+      </div>
+
+    </div>
+
+    <!-- Sonda sahne bir sonraki koyu bölüme karışır -->
+    <div class="door-dim" data-door-dim aria-hidden="true"></div>
+
+    <!-- Okunurluk için üstte karartma -->
+    <div class="door-shade" data-door-shade aria-hidden="true"></div>
+
+    <!-- Giriş yazısı -->
+    <div class="door-intro" data-door-intro>
+      <p class="duo duo-xl text-center">
+        <span class="l">Bir kapı</span>
+        <span class="b">binlerce kez açılır.</span>
+      </p>
+      <p class="door-hint"><Icon name="arrow" size={14} class="rotate-90" /> Açmak için kaydırın</p>
+    </div>
+
+    <!-- Söz -->
+    <div class="door-promise" data-door-promise>
+      <h2 id="soz-baslik" class="duo duo-xl text-center">
+        <span class="l" data-door-line>Her açılışta</span>
+        <span class="b" data-door-line>aynı güven.</span>
+      </h2>
+      <div class="door-promise-sub" data-door-sub>
+        <p class="mx-auto max-w-xl text-lg text-white/75">
+          Doğru motor, düzgün montaj, düzenli bakım. Kurduğumuz kapıyı yıllar sonra da ilk günkü gibi açıyoruz.
+        </p>
+        <a href="/iletisim" class="btn mt-8">Keşif planla <Icon name="arrow" size={18} /></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .door-reveal {
+    height: 420svh;
+  }
+  .door-pin {
+    position: sticky;
+    top: 72px;
+    height: calc(100svh - 72px);
+    overflow: hidden;
+    background: var(--color-night);
+  }
+  .door-stage {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: var(--stage-w, 100%);
+    height: var(--stage-h, 100%);
+    will-change: transform;
+  }
+  .door-inside {
+    position: absolute;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, transparent 30%),
+      linear-gradient(0deg, #17161a 0%, #0c0c0e 38%, #08080a 100%);
+  }
+  /* İçerideki tavan lambası ve zemine vuran ışık */
+  .door-inside-glow {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background:
+      radial-gradient(26% 9% at 50% 7%, rgba(255, 226, 186, 0.5), transparent 75%),
+      radial-gradient(55% 60% at 50% 0%, rgba(255, 214, 160, 0.12), transparent 70%),
+      radial-gradient(60% 22% at 50% 100%, rgba(255, 214, 160, 0.1), transparent 80%);
+  }
+  .door-leaf-clip {
+    position: absolute;
+    overflow: hidden;
+  }
+  .door-leaf {
+    position: absolute;
+    inset: 0;
+    will-change: transform;
+  }
+  /* Kanadın alt kenarındaki fitil ve altına düşen gölge */
+  .door-leaf-edge {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 0.9%;
+    min-height: 3px;
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.25), #141414);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+    opacity: var(--edge, 0);
+  }
+  .door-dim {
+    position: absolute;
+    inset: 0;
+    background: var(--color-night);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .door-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(8, 9, 11, 0.78) 0%, rgba(8, 9, 11, 0.35) 38%, rgba(8, 9, 11, 0) 60%);
+  }
+  .door-intro {
+    position: absolute;
+    inset-inline: 0;
+    top: clamp(2rem, 9svh, 6rem);
+    padding-inline: 1rem;
+    text-align: center;
+  }
+  .door-hint {
+    margin-top: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.7);
+  }
+  .door-hint :global(svg) {
+    animation: door-bob 1.6s ease-in-out infinite;
+  }
+  @keyframes door-bob {
+    50% {
+      transform: translateX(4px);
+    }
+  }
+  .door-promise {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1rem;
+    text-align: center;
+    pointer-events: none;
+  }
+  .door-promise [data-door-line] {
+    opacity: 0;
+  }
+  .door-promise-sub {
+    margin-top: 1.75rem;
+    opacity: 0;
+  }
+  .door-promise.is-live {
+    pointer-events: auto;
+  }
+
+  /* Hareketi azalt: sahne yok, kapı açık ve söz görünür */
+  @media (prefers-reduced-motion: reduce) {
+    .door-reveal {
+      height: auto;
+    }
+    .door-pin {
+      position: relative;
+      top: 0;
+      height: auto;
+      min-height: 80svh;
+    }
+    .door-stage,
+    .door-dim,
+    .door-shade,
+    .door-intro {
+      display: none;
+    }
+    .door-promise {
+      position: relative;
+      min-height: 80svh;
+      pointer-events: auto;
+    }
+    .door-promise [data-door-line],
+    .door-promise-sub {
+      opacity: 1;
+    }
+  }
+</style>

@@ -178,6 +178,93 @@ function setupParallax() {
   });
 }
 
+// Kaydırınca kalkan kapı: kanat rayında yukarı kalkar, içeriden ışık sızar,
+// kamera açıklıktan içeri girer, söz belirir. (components/home/DoorReveal.astro)
+function setupDoorReveal() {
+  const section = document.querySelector<HTMLElement>('[data-door-reveal]');
+  if (!section) return;
+  const pin = section.querySelector<HTMLElement>('[data-door-pin]')!;
+  const stage = section.querySelector<HTMLElement>('[data-door-stage]')!;
+  const leaf = section.querySelector<HTMLElement>('[data-door-leaf]')!;
+  const glow = section.querySelector<HTMLElement>('[data-door-glow]')!;
+  const shade = section.querySelector<HTMLElement>('[data-door-shade]')!;
+  const dim = section.querySelector<HTMLElement>('[data-door-dim]')!;
+  const intro = section.querySelector<HTMLElement>('[data-door-intro]')!;
+  const promise = section.querySelector<HTMLElement>('[data-door-promise]')!;
+  const lines = [...section.querySelectorAll<HTMLElement>('[data-door-line]')];
+  const sub = section.querySelector<HTMLElement>('[data-door-sub]')!;
+  const ar = Number(stage.dataset.aspect);
+  const [ox, oy, ow, oh] = stage.dataset.open!.split(',').map(Number);
+
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  const range = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+  const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+  const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+  // Ölçüler: sahne ekranı kaplar, kapı ekranın ortasına (biraz aşağıya) oturur
+  let pw = 0, ph = 0, sw = 0, sh = 0, tx0 = 0, ty0 = 0, cx = 0, cy = 0, zoom = 1;
+  const size = () => {
+    pw = pin.clientWidth;
+    ph = pin.clientHeight;
+    sw = Math.max(pw, ph * ar);
+    sh = sw / ar;
+    cx = (ox + ow / 2) * sw; // açıklığın merkezi, sahne içinde
+    cy = (oy + oh / 2) * sh;
+    tx0 = Math.min(0, Math.max(pw - sw, pw / 2 - cx));
+    ty0 = Math.min(0, Math.max(ph - sh, ph * 0.6 - cy));
+    // açıklık ekranı taşana kadar yaklaş
+    zoom = Math.max(pw / (ow * sw), ph / (oh * sh)) * 1.12;
+    stage.style.setProperty('--stage-w', `${sw}px`);
+    stage.style.setProperty('--stage-h', `${sh}px`);
+    stage.style.transformOrigin = `${cx}px ${cy}px`;
+  };
+  size();
+  window.addEventListener('resize', size);
+
+  scenes.push(() => {
+    const r = section.getBoundingClientRect();
+    const distance = section.offsetHeight - pin.offsetHeight;
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    const p = clamp((72 - r.top) / distance);
+
+    // 1. giriş yazısı çekilir
+    const iOut = range(p, 0.03, 0.15);
+    intro.style.opacity = String(1 - iOut);
+    intro.style.transform = `translate3d(0, ${-iOut * 40}px, 0)`;
+    shade.style.opacity = String(1 - range(p, 0.05, 0.3));
+
+    // 2. kanat rayında kalkar (motor yavaş kalkar, yavaş durur)
+    const d = ease(range(p, 0.08, 0.5));
+    leaf.style.transform = `translate3d(0, ${-d * 101}%, 0)`;
+    leaf.style.setProperty('--edge', d > 0.002 && d < 0.999 ? '1' : '0');
+
+    // 3. içerideki lamba yanar
+    const light = easeOut(range(p, 0.1, 0.42));
+    glow.style.opacity = String(light);
+
+    // 4. kamera açıklıktan içeri girer
+    const z = ease(range(p, 0.42, 0.76));
+    const s = mix(1, zoom, z);
+    const tx = mix(tx0, pw / 2 - cx, z);
+    const ty = mix(ty0, ph / 2 - cy, z);
+    stage.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
+    dim.style.opacity = String(range(p, 0.7, 0.98) * 0.9);
+
+    // 5. söz belirir
+    lines.forEach((el, i) => {
+      const t = easeOut(range(p, 0.6 + i * 0.07, 0.72 + i * 0.07));
+      el.style.opacity = String(t);
+      el.style.transform = `translate3d(0, ${(1 - t) * 36}px, 0)`;
+      el.style.filter = t < 1 ? `blur(${(1 - t) * 8}px)` : '';
+    });
+    const st = easeOut(range(p, 0.8, 0.9));
+    sub.style.opacity = String(st);
+    sub.style.transform = `translate3d(0, ${(1 - st) * 20}px, 0)`;
+    promise.classList.toggle('is-live', st > 0.5);
+  });
+}
+
 function runScenes() {
   if (reduce || !scenes.length) return;
   let ticking = false;
@@ -233,5 +320,6 @@ setupHero();
 setupExpand();
 setupHorizontal();
 setupParallax();
+setupDoorReveal();
 runScenes();
 setupChrome();
