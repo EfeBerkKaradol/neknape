@@ -2,6 +2,7 @@
 title: "Yüksek Hızlı Kapılar"
 kategori: endustriyel-kapilar
 order: 30
+cover: /img/urun/yuksek-hizli-kapilar.webp
 ---
 
 Neknape Otomatik Kapı Sistemleri olarak, işletmeler için yüksek hızlı kapı, hızlı PVC kapı ve endüstriyel hızlı kapı çözümleri sunuyoruz. Yüksek hızlı kapılar; üretim alanları, depolar, lojistik merkezleri, sevkiyat noktaları, soğuk hava depoları ve yoğun geçiş olan işletmelerde hız, hijyen, enerji verimliliği ve iş güvenliği açısından önemli avantaj sağlar. Ürün ailesinde Roller, Aluroll, Ziproll, Windroll, Folder, Termofold, Termoroll ve Frozen modelleri yer alır.

@@ -1,6 +1,7 @@
 ---
 title: Plaka Tanıma Sistemi
 kategori: ankara-plaka-tanima-sistemi
+cover: /img/urun/plaka-tanima-sistemi.webp
 ---
 
 ## Ankara Plaka Tanıma Sistemi Çözümlerinde Güçlü, Akıllı ve Güvenli Yönetim

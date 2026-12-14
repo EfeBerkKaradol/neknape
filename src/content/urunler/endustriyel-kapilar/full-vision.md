@@ -2,6 +2,7 @@
 title: Full Vision Kapılar
 kategori: endustriyel-kapilar
 summary: "Full Vision kapı, gövdesinde geniş cam paneller bulunan ve iç mekân görünürlüğünü artıran modern kapı sistemidir."
+cover: /img/urun/full-vision.webp
 ---
 
 Neknape Otomatik Kapı Sistemleri olarak, Ankara Full Vision kapı ihtiyaçlarında profesyonel keşif, montaj, bakım ve teknik servis hizmeti sunuyoruz. Özellikle içerinin görünmesinin önemli olduğu, modern mimari anlayışın ön planda olduğu ve prestijli görünüm istenen yapılarda Full Vision kapı sistemleri güçlü bir çözüm sunar.
