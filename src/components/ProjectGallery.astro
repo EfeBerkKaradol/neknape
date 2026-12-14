@@ -1,0 +1,82 @@
+---
+import Duo from './Duo.astro';
+// Ürün sayfasındaki "Yaptığımız işler" galerisi. Fotoğraflar yönetim panelinden eklenir.
+// Bir fotoğrafa basınca büyük hali açılır; oklar ve klavye ile gezilir.
+interface Item {
+  gorsel: string;
+  aciklama?: string | null;
+  tarih?: Date | null;
+}
+interface Props {
+  items: Item[];
+  title: string;
+}
+const { items, title } = Astro.props;
+const fmt = new Intl.DateTimeFormat('tr-TR', { month: 'long', year: 'numeric' });
+---
+
+<section class="bg-mist py-20 lg:py-28" aria-labelledby="galeri-baslik" data-gallery>
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div id="galeri-baslik"><Duo light="Sahadan" bold="yaptığımız işler." /></div>
+      <p class="max-w-md text-ink-soft" data-reveal>{title} için kurduğumuz ve bakımını yaptığımız sistemlerden fotoğraflar.</p>
+    </div>
+    <ul class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        items.map((it, i) => (
+          <li data-reveal style={`--i:${i % 6}`}>
+            <figure>
+              <button type="button" class="group block aspect-[4/3] w-full overflow-hidden bg-night/5" data-open={i} aria-label={`Fotoğrafı büyüt: ${it.aciklama || title}`}>
+                <img src={it.gorsel} alt={it.aciklama || `${title} uygulaması`} loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+              </button>
+              {(it.aciklama || it.tarih) && (
+                <figcaption class="mt-3 flex flex-wrap justify-between gap-x-4 text-sm text-ink-soft">
+                  {it.aciklama && <span class="text-ink">{it.aciklama}</span>}
+                  {it.tarih && <time datetime={it.tarih.toISOString().slice(0, 10)}>{fmt.format(it.tarih)}</time>}
+                </figcaption>
+              )}
+            </figure>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <dialog class="m-auto max-h-none max-w-none bg-transparent p-0 backdrop:bg-black/85" data-lightbox aria-label="Fotoğraf görüntüleyici">
+    <div class="relative flex h-[100dvh] w-screen items-center justify-center bg-black/90 p-4 sm:p-12">
+      <img src="" alt="" class="max-h-full max-w-full object-contain" data-big />
+      <p class="absolute inset-x-0 bottom-4 px-16 text-center text-white" data-cap></p>
+      <button type="button" class="absolute top-4 right-4 grid h-11 w-11 place-items-center rounded-full bg-white/10 text-2xl text-white hover:bg-brand" data-close aria-label="Kapat">×</button>
+      <button type="button" class="absolute top-1/2 left-2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-2xl text-white hover:bg-brand sm:left-6" data-prev aria-label="Önceki fotoğraf">‹</button>
+      <button type="button" class="absolute top-1/2 right-2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-2xl text-white hover:bg-brand sm:right-6" data-next aria-label="Sonraki fotoğraf">›</button>
+    </div>
+  </dialog>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-gallery]').forEach((root) => {
+    const dlg = root.querySelector<HTMLDialogElement>('[data-lightbox]')!;
+    const big = dlg.querySelector<HTMLImageElement>('[data-big]')!;
+    const cap = dlg.querySelector<HTMLElement>('[data-cap]')!;
+    const thumbs = [...root.querySelectorAll<HTMLButtonElement>('[data-open]')];
+    let cur = 0;
+    const show = (i: number) => {
+      cur = (i + thumbs.length) % thumbs.length;
+      const img = thumbs[cur].querySelector('img')!;
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      cap.textContent = thumbs[cur].closest('figure')?.querySelector('figcaption span')?.textContent ?? '';
+    };
+    thumbs.forEach((b, i) => b.addEventListener('click', () => { show(i); dlg.showModal(); }));
+    const single = thumbs.length < 2;
+    dlg.querySelectorAll<HTMLElement>('[data-prev],[data-next]').forEach((b) => (b.hidden = single));
+    dlg.querySelector('[data-prev]')!.addEventListener('click', () => show(cur - 1));
+    dlg.querySelector('[data-next]')!.addEventListener('click', () => show(cur + 1));
+    dlg.querySelector('[data-close]')!.addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg || e.target === dlg.firstElementChild) dlg.close(); });
+    dlg.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft') show(cur - 1);
+      if (e.key === 'ArrowRight') show(cur + 1);
+    });
+  });
+</script>

@@ -26,7 +26,40 @@ const urunler = defineCollection({
       summary: z.string().optional(),
       order: z.number().default(100),
       cover: z.string().optional(), // public/ altındaki görsel yolu
+      // Yönetim panelinden eklenen saha fotoğrafları ("Yaptığımız işler")
+      galeri: z
+        .array(
+          z.object({
+            gorsel: z.string(),
+            aciklama: z.string().nullish(),
+            tarih: z.coerce.date().nullish(),
+          }),
+        )
+        .nullish()
+        .transform((v) => v ?? []),
+      // Şartname, teknik kılavuz, kullanım şeması gibi indirilebilir dosyalar
+      dokumanlar: z
+        .array(
+          z.object({
+            baslik: z.string(),
+            dosya: z.string(),
+            tur: z.string().nullish(),
+          }),
+        )
+        .nullish()
+        .transform((v) => v ?? []),
     }),
 });
 
-export const collections = { kategoriler, urunler };
+// Referans logoları: src/content/referanslar/*.yml (yönetim panelinden eklenir)
+const referanslar = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/referanslar' }),
+  schema: () =>
+    z.object({
+      ad: z.string().nullish(),
+      logo: z.string(),
+      sira: z.number().default(100),
+    }),
+});
+
+export const collections = { kategoriler, urunler, referanslar };

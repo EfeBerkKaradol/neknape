@@ -1,0 +1,67 @@
+---
+// "Son yapılan işler": Instagram gönderileri (scripts/instagram.mjs derlemede çeker).
+// Instagram bağlı değilse ürün sayfalarına eklenen saha fotoğraflarının en yenileri gösterilir.
+import { getCollection } from 'astro:content';
+import { site } from '@/data/site';
+import { urunUrl } from '@/lib/urls';
+import instagram from '@/data/instagram.json';
+import Duo from '../Duo.astro';
+import Icon from '../Icon.astro';
+
+type Card = { href: string; img: string; text: string; external: boolean; video?: boolean };
+const LIMIT = 8;
+const handle = '@' + site.social.instagram.replace(/\/$/, '').split('/').pop();
+
+let cards: Card[] = (instagram.posts as { link: string; gorsel: string; aciklama: string; video?: boolean }[])
+  .slice(0, LIMIT)
+  .map((p) => ({ href: p.link, img: p.gorsel, text: p.aciklama || 'Instagram gönderisi', external: true, video: p.video }));
+
+if (cards.length === 0) {
+  const urunler = await getCollection('urunler');
+  cards = urunler
+    .flatMap((u) => u.data.galeri.map((g, i) => ({ u, g, t: g.tarih?.getTime() ?? 0, i })))
+    .sort((a, b) => b.t - a.t || a.i - b.i)
+    .slice(0, LIMIT)
+    .map(({ u, g }) => ({ href: urunUrl(u), img: g.gorsel, text: g.aciklama || u.data.title, external: false }));
+}
+---
+
+<section class="pt-6 pb-24 lg:pt-10 lg:pb-32" aria-labelledby="son-isler">
+  <div class="wrap">
+    <div class="flex flex-wrap items-end justify-between gap-6">
+      <div id="son-isler"><Duo light="Son yapılan" bold="işler." /></div>
+      {
+        cards.length > 0 && (
+          <a href={site.social.instagram} target="_blank" rel="noopener" class="btn" data-reveal>
+            <Icon name="instagram" size={18} /> {handle}
+          </a>
+        )
+      }
+    </div>
+
+    {
+      cards.length > 0 ? (
+        <ul class="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {cards.map((c, i) => (
+            <li data-reveal style={`--i:${i % 4}`}>
+              <a href={c.href} target={c.external ? '_blank' : undefined} rel={c.external ? 'noopener' : undefined} class="group relative block aspect-square overflow-hidden bg-mist">
+                <img src={c.img} alt={c.text} loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                <span class="absolute inset-0 flex items-end bg-black/0 p-4 text-sm text-white opacity-0 transition duration-300 group-hover:bg-black/55 group-hover:opacity-100 group-focus-visible:bg-black/55 group-focus-visible:opacity-100">
+                  <span class="line-clamp-3">{c.text}</span>
+                </span>
+                {c.video && <span class="absolute top-3 right-3 bg-black/60 px-2 py-1 text-xs font-semibold text-white">Video</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <a href={site.social.instagram} target="_blank" rel="noopener" class="group mt-12 flex flex-wrap items-center justify-between gap-6 bg-night p-8 text-white transition-colors hover:bg-brand lg:p-12" data-reveal>
+          <span class="max-w-xl text-lg lg:text-xl">Sahadaki montaj ve bakım işlerimizi Instagram'da paylaşıyoruz.</span>
+          <span class="inline-flex items-center gap-2 font-semibold">
+            {handle} <Icon name="arrow-up-right" size={18} class="transition-transform group-hover:translate-x-1" />
+          </span>
+        </a>
+      )
+    }
+  </div>
+</section>

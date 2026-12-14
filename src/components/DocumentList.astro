@@ -1,0 +1,30 @@
+---
+// Ürün dokümanları (şartname, teknik kılavuz, kullanım şeması...). Yönetim panelinden eklenir.
+interface Doc {
+  baslik: string;
+  dosya: string;
+  tur?: string | null;
+}
+const { items } = Astro.props as { items: Doc[] };
+const ext = (f: string) => (f.split('?')[0].split('.').pop() ?? '').toUpperCase();
+---
+
+<div class="mt-14">
+  <h2 class="text-2xl font-semibold tracking-tight">Dokümanlar</h2>
+  <ul class="mt-6 grid gap-3">
+    {
+      items.map((d, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <a href={d.dosya} target="_blank" rel="noopener" download class="group flex min-h-16 items-center gap-5 bg-mist p-5 transition-colors hover:bg-night hover:text-white">
+            <span class="grid h-11 w-11 shrink-0 place-items-center bg-brand text-xs font-bold text-white">{ext(d.dosya) || 'DOSYA'}</span>
+            <span class="flex-1">
+              <span class="block font-semibold">{d.baslik}</span>
+              {d.tur && <span class="block text-sm text-ink-soft group-hover:text-white/70">{d.tur}</span>}
+            </span>
+            <span class="text-sm font-semibold text-brand group-hover:text-white">İndir</span>
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</div>

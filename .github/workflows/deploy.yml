@@ -8,6 +8,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Instagram gönderileri ("Son yapılan işler") her sabah 07:00'de (TR) yenilenir.
+  schedule:
+    - cron: '0 4 * * *'
 
 permissions:
   contents: write
@@ -26,6 +29,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # INSTAGRAM_TOKEN tanımlı değilse bu adım hiçbir şey yapmaz.
+      - run: node scripts/instagram.mjs
+        env:
+          INSTAGRAM_TOKEN: ${{ secrets.INSTAGRAM_TOKEN }}
       - run: npx astro build
         env:
           SITE_URL: https://efeberkkaradol.github.io

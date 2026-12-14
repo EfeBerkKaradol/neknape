@@ -5,6 +5,8 @@ import ProductHero from '@/components/ProductHero.astro';
 import QuoteCard from '@/components/QuoteCard.astro';
 import Products from '@/components/home/Products.astro';
 import Icon from '@/components/Icon.astro';
+import ProjectGallery from '@/components/ProjectGallery.astro';
+import DocumentList from '@/components/DocumentList.astro';
 import { urunSlug, urunUrl } from '@/lib/urls';
 import { hasBody } from '@/lib/content';
 
@@ -47,6 +49,8 @@ const lead = urun.data.summary ?? kategori.data.summary;
         Tüm {kategori.data.title}
       </a>
 
+      {urun.data.dokumanlar.length > 0 && <DocumentList items={urun.data.dokumanlar} />}
+
       {
         kardesler.length > 0 && (
           <div class="mt-14">
@@ -69,6 +73,8 @@ const lead = urun.data.summary ?? kategori.data.summary;
       <QuoteCard title="Bu ürün için teklif alın" text={`${urun.data.title} için ölçüyü yerinde alıp net fiyat verelim.`} />
     </aside>
   </section>
+
+  {urun.data.galeri.length > 0 && <ProjectGallery items={urun.data.galeri} title={urun.data.title} />}
 
   <Products slider exclude={kategori.id} light="Diğer" bold="ürün gruplarımız." lead="" class="border-t border-black/[0.07]" />
 </BaseLayout>

@@ -7,3 +7,6 @@ node_modules/
 .DS_Store
 npm-debug.log*
 .taste-skill/
+
+# Derlemede Instagram'dan indirilen görseller
+public/instagram/
