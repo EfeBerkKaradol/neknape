@@ -14,6 +14,7 @@ const base = (process.env.BASE_PATH || '/').replace(/\/?$/, '/');
 // Kodda bağlantılar ve görseller köke göre yazılı (/urunler, /img/...).
 // Site bir alt klasörde yayınlanıyorsa, derleme bitince HTML'deki bu yollara önek eklenir.
 // Kök dizinde (yerel geliştirme, gerçek alan adı) hiçbir şey değişmez.
+/** @returns {import('astro').AstroIntegration} */
 function basePrefix() {
   return {
     name: 'base-prefix',
@@ -21,13 +22,15 @@ function basePrefix() {
       'astro:build:done': ({ dir }) => {
         if (base === '/') return;
         const prefix = base.slice(0, -1); // "/neknape"
+        /** @param {string} url */
         const fix = (url) => (url.startsWith('/') && !url.startsWith('//') && !url.startsWith(base) && url !== prefix ? prefix + url : url);
+        /** @param {string} d @returns {string[]} */
         const walk = (d) =>
           fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
         for (const file of walk(fileURLToPath(dir)).filter((f) => f.endsWith('.html'))) {
           let html = fs.readFileSync(file, 'utf8');
           html = html.replace(/\b(href|src|action|poster|data-src)="([^"]*)"/g, (m, attr, url) => `${attr}="${fix(url)}"`);
-          html = html.replace(/\bsrcset="([^"]*)"/g, (m, set) => `srcset="${set.split(',').map((part) => part.trim().replace(/^(\S+)/, (u) => fix(u))).join(', ')}"`);
+          html = html.replace(/\bsrcset="([^"]*)"/g, (m, /** @type {string} */ set) => `srcset="${set.split(',').map((/** @type {string} */ part) => part.trim().replace(/^(\S+)/, (/** @type {string} */ u) => fix(u))).join(', ')}"`);
           html = html.replace(/url\((['"]?)(\/[^)'"]*)\1\)/g, (m, q, url) => `url(${q}${fix(url)}${q})`);
           fs.writeFileSync(file, html);
         }
