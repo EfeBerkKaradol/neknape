@@ -1,15 +1,19 @@
 # Neknape yönetim paneli (Sveltia CMS). Adres: <site>/admin/
 # Panelde yapılan her kayıt bu depoya bir commit olarak düşer, site kendiliğinden yeniden yayınlanır.
+# DEMO MODU: Giriş istemez, değişiklikler yalnızca bu tarayıcıda saklanır ve siteye gitmez.
+# Gerçek kullanıma geçerken aşağıdaki test-repo satırını silip github bloğunun yorumunu kaldırın.
 backend:
-  name: github
-  repo: EfeBerkKaradol/neknape
-  branch: main
-  commit_messages:
-    create: 'Panel: {{collection}} / {{slug}} eklendi'
-    update: 'Panel: {{collection}} / {{slug}} güncellendi'
-    delete: 'Panel: {{collection}} / {{slug}} silindi'
-    uploadMedia: 'Panel: {{path}} yüklendi'
-    deleteMedia: 'Panel: {{path}} silindi'
+  name: test-repo
+# backend:
+# name: github
+# repo: EfeBerkKaradol/neknape
+# branch: main
+# commit_messages:
+#   create: 'Panel: {{collection}} / {{slug}} eklendi'
+#   update: 'Panel: {{collection}} / {{slug}} güncellendi'
+#   delete: 'Panel: {{collection}} / {{slug}} silindi'
+#   uploadMedia: 'Panel: {{path}} yüklendi'
+#   deleteMedia: 'Panel: {{path}} silindi'
 site_url: https://efeberkkaradol.github.io/neknape/
 logo:
   src: ../img/neknape-logo.png

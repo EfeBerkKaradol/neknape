@@ -39,6 +39,29 @@ function basePrefix() {
   };
 }
 
+// Yönetim paneli demo modunda (test-repo) açılışta boş gelmesin diye mevcut ürün ve referans
+// dosyaları derlemede dist/admin/seed altına kopyalanır, panel bunları ilk girişte yükler.
+/** @returns {import('astro').AstroIntegration} */
+function adminSeed() {
+  return {
+    name: 'admin-seed',
+    hooks: {
+      'astro:build:done': ({ dir }) => {
+        const out = path.join(fileURLToPath(dir), 'admin/seed');
+        /** @param {string} d @returns {string[]} */
+        const walk = (d) =>
+          fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : [];
+        const files = ['src/content/urunler', 'src/content/referanslar'].flatMap((d) => walk(d)).filter((f) => /\.(md|yml)$/.test(f));
+        for (const f of files) {
+          fs.mkdirSync(path.join(out, path.dirname(f)), { recursive: true });
+          fs.copyFileSync(f, path.join(out, f));
+        }
+        fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ files: files.map((f) => f.split(path.sep).join('/')) }, null, 1));
+      },
+    },
+  };
+}
+
 export default defineConfig({
   site,
   base,
@@ -46,6 +69,6 @@ export default defineConfig({
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [sitemap(), basePrefix()],
+  integrations: [sitemap(), basePrefix(), adminSeed()],
   vite: { plugins: [tailwindcss()] },
 });
