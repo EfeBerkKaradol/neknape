@@ -39,7 +39,10 @@ const year = new Date().getFullYear();
   <div class="bg-black/30">
     <div class="wrap flex flex-col gap-2 py-5 text-[13px] sm:flex-row sm:justify-between">
       <p>© {year} {site.name}. Tüm hakları saklıdır.</p>
-      <p>Ankara · Türkiye geneli montaj ve servis</p>
+      <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <span>Ankara · Türkiye geneli montaj ve servis</span>
+        <a href="/admin/" rel="nofollow" class="inline-flex min-h-9 items-center gap-1.5 border border-white/20 px-3 font-semibold text-white transition-colors hover:border-brand hover:bg-brand">Yönetim paneli</a>
+      </p>
     </div>
   </div>
 </footer>
