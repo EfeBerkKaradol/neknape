@@ -181,8 +181,8 @@ body {
 [data-header]:not([data-top]) .logo-top { opacity: 0; }
 [data-header]:not([data-top]) .logo-solid { opacity: 1; }
 [data-header]:not([data-top]) .hdr-tone { color: var(--color-ink); }
-[data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 2.75rem; }
-@media (min-width: 64rem) { [data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 3.25rem; } }
+[data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 3.25rem; }
+@media (min-width: 64rem) { [data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 4rem; } }
 [data-header] :is(.logo-top, .logo-solid) { transition: opacity 0.3s, height 0.3s; }
 /* Mobil menü açıkken çubuk beyaz olur */
 [data-header].menu-open { background: #fff; }
