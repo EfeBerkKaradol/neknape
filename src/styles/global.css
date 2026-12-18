@@ -173,3 +173,18 @@ body {
     min-height: 44px;
   }
 }
+
+/* ---------- Menü çubuğu: üstte saydam, kaydırınca beyaz ---------- */
+[data-header] .logo-solid { opacity: 0; }
+[data-header] .hdr-tone { color: #fff; }
+[data-header]:not([data-top]) { background: #fff; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08); }
+[data-header]:not([data-top]) .logo-top { opacity: 0; }
+[data-header]:not([data-top]) .logo-solid { opacity: 1; }
+[data-header]:not([data-top]) .hdr-tone { color: var(--color-ink); }
+[data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 2.75rem; }
+@media (min-width: 64rem) { [data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 3.25rem; } }
+[data-header] :is(.logo-top, .logo-solid) { transition: opacity 0.3s, height 0.3s; }
+/* Mobil menü açıkken çubuk beyaz olur */
+[data-header].menu-open { background: #fff; }
+[data-header].menu-open .logo-top { opacity: 0; }
+[data-header].menu-open .logo-solid { opacity: 1; }

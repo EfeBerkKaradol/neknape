@@ -323,7 +323,8 @@ function runScenes() {
 /* ---------- Üst bant, header gölgesi, mobil menü ---------- */
 function setupChrome() {
   const header = document.querySelector<HTMLElement>('[data-header]');
-  const update = () => header?.classList.toggle('shadow-[0_8px_30px_rgba(0,0,0,0.08)]', window.scrollY > 40);
+  // Üstteyken saydam (data-top), kaydırınca beyaz zemin
+  const update = () => header?.toggleAttribute('data-top', window.scrollY <= 40);
   window.addEventListener('scroll', update, { passive: true });
   update();
 
@@ -331,6 +332,7 @@ function setupChrome() {
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   btn?.addEventListener('click', () => {
     const open = menu?.classList.toggle('hidden') === false;
+    header?.classList.toggle('menu-open', open);
     btn.setAttribute('aria-expanded', String(open));
     btn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
   });
