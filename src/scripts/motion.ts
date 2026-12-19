@@ -259,6 +259,14 @@ function setupDoorReveal() {
   size();
   window.addEventListener('resize', size);
 
+  // Floresanlar bölüm ekrana girince bir kez titreyerek yanar
+  stage.classList.add('is-dark');
+  new IntersectionObserver((entries, io) => {
+    if (!entries.some((e) => e.isIntersecting)) return;
+    stage.classList.replace('is-dark', 'is-lit');
+    io.disconnect();
+  }, { threshold: 0.25 }).observe(pin);
+
   scenes.push(() => {
     const r = section.getBoundingClientRect();
     const distance = section.offsetHeight - pin.offsetHeight;
