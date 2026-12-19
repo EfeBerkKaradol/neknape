@@ -201,7 +201,9 @@ body {
   transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s, visibility 0s 0.45s;
 }
 [data-header] .hdr-nav { transition: gap 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
-[data-header][data-top] .hdr-nav { gap: 3.5rem; }
+/* En üstte menü, logo ile sağ kenar arasındaki alana eşit aralıkla yayılır */
+[data-header][data-top] .hdr-navwrap { flex: 1; margin-left: 4rem; }
+[data-header][data-top] .hdr-nav { justify-content: space-evenly; gap: 0; }
 [data-header].menu-open { background: #fff; }
 [data-header].menu-open .logo-top { opacity: 0; }
 [data-header].menu-open .logo-solid { opacity: 1; }
