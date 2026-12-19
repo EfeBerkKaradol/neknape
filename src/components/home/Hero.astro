@@ -5,7 +5,7 @@ import Icon from '../Icon.astro';
 
 <h1 class="sr-only">Ankara otomatik kapı sistemleri: garaj, endüstriyel kapı, kepenk ve bariyer | Neknape</h1>
 <section class="relative" aria-roledescription="carousel" aria-label="Öne çıkan ürünler" data-hero tabindex="-1">
-  <div class="relative h-[min(86svh,820px)] min-h-[560px] overflow-hidden bg-night">
+  <div class="relative h-[calc(100svh-300px)] max-h-[900px] min-h-[400px] overflow-hidden bg-night" data-hero-box>
     {
       heroSlides.map((s, i) => (
         <div class="hero-slide absolute inset-0" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${heroSlides.length}`} aria-hidden={i === 0 ? 'false' : 'true'} class:list={[i === 0 && 'is-active']}>
@@ -21,7 +21,7 @@ import Icon from '../Icon.astro';
             fetchpriority={i === 0 ? 'high' : undefined}
           />
           <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,11,13,.82)_0%,rgba(10,11,13,.55)_45%,rgba(10,11,13,.1)_80%)]" />
-          <div class="wrap relative flex h-full flex-col justify-center pb-24 pt-24 text-white">
+          <div class="wrap relative flex h-full flex-col justify-center pb-28 pt-24 text-white lg:pb-36 lg:pt-28">
             <div class="hero-copy max-w-4xl">
               <p class="duo duo-xl">
                 <span class="l"><span>{s.light}</span></span>
@@ -44,7 +44,7 @@ import Icon from '../Icon.astro';
       ))
     }
 
-    <div class="wrap absolute inset-x-0 bottom-24 flex gap-3" role="group" aria-label="Slayt seçimi">
+    <div class="wrap absolute inset-x-0 bottom-[72px] flex gap-3 lg:bottom-[92px]" role="group" aria-label="Slayt seçimi">
       {
         heroSlides.map((s, i) => (
           <button type="button" class="group relative h-8 w-14 sm:w-20" data-dot aria-label={`${s.light} ${s.bold}`}>
@@ -57,11 +57,11 @@ import Icon from '../Icon.astro';
   </div>
 
   <!-- Koyu söz şeridi -->
-  <div class="relative z-10 -mt-[72px] bg-night/95 text-white">
-    <ul class="wrap grid grid-cols-2 lg:grid-cols-4">
+  <div class="relative z-10 -mt-14 bg-night/95 text-white lg:-mt-[72px]">
+    <ul class="wrap no-scrollbar flex overflow-x-auto lg:grid lg:grid-cols-4">
       {
         promises.map((p) => (
-          <li class="flex h-[72px] items-center justify-center gap-3 text-base font-medium odd:bg-white/[0.03] lg:odd:bg-transparent">
+          <li class="flex h-14 shrink-0 items-center justify-center gap-3 whitespace-nowrap pr-8 text-base font-medium lg:h-[72px] lg:pr-0">
             <Icon name={p.icon} size={20} class="text-brand" />
             {p.label}
           </li>
@@ -107,6 +107,18 @@ import Icon from '../Icon.astro';
   }
   .hero-cta {
     display: flex;
+  }
+  /* Kısa ekranlarda başlık ekran boyuna göre küçülür, açıklama gizlenir; böylece logo satırı ilk ekrana sığar. */
+  .hero-copy .duo-xl {
+    font-size: min(clamp(2.4rem, 1.4rem + 4vw, 5rem), 9svh);
+  }
+  @media (max-height: 780px) {
+    .hero-text {
+      display: none !important;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
   }
   .is-active .hero-copy .duo > span > span,
   .is-active .hero-text,

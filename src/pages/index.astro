@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Hero from '@/components/home/Hero.astro';
-import Stats from '@/components/home/Stats.astro';
 import DoorReveal from '@/components/home/DoorReveal.astro';
 import Showcase from '@/components/home/Showcase.astro';
 import Sectors from '@/components/home/Sectors.astro';
@@ -16,7 +15,7 @@ import CtaBand from '@/components/home/CtaBand.astro';
 
 <BaseLayout>
   <Hero />
-  <Stats />
+  <Logos />
   <DoorReveal />
   <Showcase />
   <Products slider />
@@ -24,7 +23,24 @@ import CtaBand from '@/components/home/CtaBand.astro';
   <Sectors />
   <Local />
   <About />
-  <Logos />
   <Process />
   <CtaBand />
 </BaseLayout>
+
+<script>
+  // İlk logo satırı hangi cihazda olursa olsun ilk ekranda görünsün:
+  // hero yüksekliği = ekran yüksekliği - (hero'nun üstü) - (hero'nun altından ilk logo satırının sonuna kadar).
+  // Telefonda adres çubuğu açılıp kapanırken zıplamasın diye yalnızca genişlik değişince yeniden hesaplanır.
+  const box = document.querySelector<HTMLElement>('[data-hero-box]');
+  const row = document.querySelector<HTMLElement>('[data-logo-row="1"]');
+  let lastW = 0;
+  const fit = () => {
+    if (!box || !row || window.innerWidth === lastW) return;
+    lastW = window.innerWidth;
+    const top = box.getBoundingClientRect().top + window.scrollY;
+    const after = row.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom;
+    box.style.height = `${Math.round(window.innerHeight - top - after - 12)}px`;
+  };
+  fit();
+  window.addEventListener('resize', fit);
+</script>
