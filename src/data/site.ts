@@ -41,7 +41,8 @@ export const heroSlides = [
   {
     image: '/img/hero/endustriyel',
     side: 'right', // yazı kapının olmadığı tarafta
-    focus: '22% 50%', // dar ekranda kapı kadrajda kalsın
+    top: true,
+    focus: '22% 100%', // dar ekranda kapı kadrajda kalsın
     light: 'Fabrikanızın kapısı',
     bold: 'vardiyaya yetişsin',
     text: 'Endüstriyel seksiyonel kapı, yükleme körüğü ve rampa sistemlerini keşiften montaja kendi ekibimizle kuruyoruz.',
@@ -50,7 +51,7 @@ export const heroSlides = [
   {
     image: '/img/hero/konut',
     side: 'right', // yazı kapının olmadığı tarafta
-    focus: '18% 50%', // dar ekranda kapı kadrajda kalsın
+    focus: '18% 100%', // dar ekranda kapı kadrajda kalsın
     light: 'Evinizin garajı',
     bold: 'sessizce açılsın',
     text: 'Yalıtımlı garaj kapıları, motorlu bahçe kapıları ve otomatik panjurlar. Ölçü, montaj ve bakım tek muhatapta.',
@@ -59,7 +60,7 @@ export const heroSlides = [
   {
     image: '/img/hero/doner',
     side: 'left', // yazı kapının olmadığı tarafta
-    focus: '75% 50%', // dar ekranda kapı kadrajda kalsın
+    focus: '75% 100%', // dar ekranda kapı kadrajda kalsın
     light: 'Binanızın girişi',
     bold: 'misafiri karşılasın',
     text: 'Hastane, AVM ve oteller için fotoselli kayar, döner ve hermetik kapılar.',
@@ -69,7 +70,7 @@ export const heroSlides = [
     image: '/img/hero/depo',
     side: 'right', // yazı kapının olmadığı tarafta
     top: true, // kepenkler alt yarıda: yazı gökyüzüne çıkar
-    focus: '30% 50%', // dar ekranda kapı kadrajda kalsın
+    focus: '30% 100%', // dar ekranda kapı kadrajda kalsın
     light: 'Deponuzun kepengi',
     bold: 'yıllarca çalışsın',
     text: 'Çelik, alüminyum ve kristal kepenk sistemleri; motorlu ya da manuel, hepsine montaj ve servis.',
