@@ -82,7 +82,10 @@ import Icon from '../Icon.astro';
   }
   /* Okunurluk perdesi: yazının olduğu taraf koyu, kapının olduğu taraf açık */
   .hero-scrim {
-    background: linear-gradient(90deg, rgba(10, 11, 13, 0.82) 0%, rgba(10, 11, 13, 0.55) 45%, rgba(10, 11, 13, 0.1) 80%);
+    /* üst katman: menü ve logo için üstten koyulaşma */
+    background:
+      linear-gradient(180deg, rgba(10, 11, 13, 0.75) 0%, rgba(10, 11, 13, 0.35) 22%, rgba(10, 11, 13, 0) 45%),
+      linear-gradient(90deg, rgba(10, 11, 13, 0.82) 0%, rgba(10, 11, 13, 0.55) 45%, rgba(10, 11, 13, 0.1) 80%);
   }
   @media (max-width: 63.99rem) {
     .hero-scrim {
@@ -91,7 +94,9 @@ import Icon from '../Icon.astro';
   }
   @media (min-width: 64rem) {
     .hero-scrim.is-right {
-      background: linear-gradient(270deg, rgba(10, 11, 13, 0.82) 0%, rgba(10, 11, 13, 0.55) 45%, rgba(10, 11, 13, 0.08) 75%);
+      background:
+        linear-gradient(180deg, rgba(10, 11, 13, 0.75) 0%, rgba(10, 11, 13, 0.35) 22%, rgba(10, 11, 13, 0) 45%),
+        linear-gradient(270deg, rgba(10, 11, 13, 0.82) 0%, rgba(10, 11, 13, 0.55) 45%, rgba(10, 11, 13, 0.08) 75%);
     }
   }
   .is-active .hero-img {
