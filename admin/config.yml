@@ -1,0 +1,1304 @@
+# Neknape yönetim paneli (Sveltia CMS). Adres: <site>/admin/
+# Panelde yapılan her kayıt bu depoya bir commit olarak düşer, site kendiliğinden yeniden yayınlanır.
+# DEMO MODU: Giriş istemez, değişiklikler yalnızca bu tarayıcıda saklanır ve siteye gitmez.
+# Gerçek kullanıma geçerken aşağıdaki test-repo satırını silip github bloğunun yorumunu kaldırın.
+backend:
+  name: test-repo
+# backend:
+# name: github
+# repo: EfeBerkKaradol/neknape
+# branch: main
+# commit_messages:
+#   create: 'Panel: {{collection}} / {{slug}} eklendi'
+#   update: 'Panel: {{collection}} / {{slug}} güncellendi'
+#   delete: 'Panel: {{collection}} / {{slug}} silindi'
+#   uploadMedia: 'Panel: {{path}} yüklendi'
+#   deleteMedia: 'Panel: {{path}} silindi'
+site_url: https://efeberkkaradol.github.io/neknape/
+logo:
+  src: ../img/neknape-logo.png
+media_folder: public/uploads
+public_folder: /uploads
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+output:
+  omit_empty_optional_fields: true
+collections:
+- name: urun-garaj-kapilari
+  label: Garaj Kapıları
+  label_singular: ürün
+  description: Garaj Kapıları grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/garaj-kapilari
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: garaj-kapilari
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-endustriyel-kapilar
+  label: Endüstriyel Kapılar
+  label_singular: ürün
+  description: Endüstriyel Kapılar grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/endustriyel-kapilar
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: endustriyel-kapilar
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-kepenk-sistemleri
+  label: Kepenk Sistemleri
+  label_singular: ürün
+  description: Kepenk Sistemleri grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/kepenk-sistemleri
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: kepenk-sistemleri
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-otomatik-panjur-sistemleri
+  label: Otomatik Panjur Sistemleri
+  label_singular: ürün
+  description: Otomatik Panjur Sistemleri grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/otomatik-panjur-sistemleri
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: otomatik-panjur-sistemleri
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-bariyer
+  label: Bariyer
+  label_singular: ürün
+  description: Bariyer grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/bariyer
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: bariyer
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-bahce-kapilari
+  label: Bahçe Kapıları
+  label_singular: ürün
+  description: Bahçe Kapıları grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/bahce-kapilari
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: bahce-kapilari
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-radarli-kapilar
+  label: Radarlı Kapılar
+  label_singular: ürün
+  description: Radarlı Kapılar grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/radarli-kapilar
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: radarli-kapilar
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-hizli-pvc-kapilar
+  label: Hızlı PVC Kapılar
+  label_singular: ürün
+  description: Hızlı PVC Kapılar grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/hizli-pvc-kapilar
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: hizli-pvc-kapilar
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-yangin-kapilari
+  label: Yangın Kapıları
+  label_singular: ürün
+  description: Yangın Kapıları grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/yangin-kapilari
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: yangin-kapilari
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-yukleme-korukleri-ve-rampa-sistemleri
+  label: Yükleme Körükleri ve Rampa Sistemleri
+  label_singular: ürün
+  description: Yükleme Körükleri ve Rampa Sistemleri grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden
+    ekleyin.
+  folder: src/content/urunler/yukleme-korukleri-ve-rampa-sistemleri
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: yukleme-korukleri-ve-rampa-sistemleri
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-road-blocker
+  label: Road Blocker
+  label_singular: ürün
+  description: Road Blocker grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/road-blocker
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: road-blocker
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-hangar-kapisi
+  label: Hangar Kapısı
+  label_singular: ürün
+  description: Hangar Kapısı grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/hangar-kapisi
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: hangar-kapisi
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: urun-ankara-plaka-tanima-sistemi
+  label: Ankara Plaka Tanıma Sistemi
+  label_singular: ürün
+  description: Ankara Plaka Tanıma Sistemi grubundaki ürünler. Saha fotoğraflarını ve dokümanları ürünün içinden ekleyin.
+  folder: src/content/urunler/ankara-plaka-tanima-sistemi
+  create: true
+  extension: md
+  format: yaml-frontmatter
+  slug: '{{title}}'
+  summary: '{{title}}'
+  sortable_fields:
+  - order
+  - title
+  fields:
+  - name: title
+    label: Ürün adı
+    widget: string
+  - name: kategori
+    label: Kategori
+    widget: hidden
+    default: ankara-plaka-tanima-sistemi
+  - name: slug
+    label: Sayfa adresi
+    widget: string
+    required: false
+    hint: Boş bırakın. Yalnızca eski sitedeki adresi korumak için kullanılır.
+  - name: summary
+    label: Kısa açıklama
+    widget: text
+    required: false
+    hint: Sayfanın üstünde ve Google sonuçlarında görünen bir iki cümle.
+  - name: order
+    label: Sıra
+    widget: number
+    value_type: int
+    required: false
+    hint: Küçük sayı listede önce görünür.
+  - name: cover
+    label: Kapak görseli
+    widget: image
+    required: false
+    hint: Boş bırakılırsa kategori görseli kullanılır. En az 1600 piksel genişlikte yatay bir fotoğraf önerilir.
+  - name: galeri
+    label: Yaptığımız işler (saha fotoğrafları)
+    label_singular: fotoğraf
+    widget: list
+    required: false
+    summary: '{{fields.aciklama}}'
+    collapsed: true
+    fields:
+    - name: gorsel
+      label: Fotoğraf
+      widget: image
+    - name: aciklama
+      label: Açıklama
+      widget: string
+      required: false
+      hint: 'Örn: Çankaya, site girişi kollu bariyer montajı'
+    - name: tarih
+      label: Tarih
+      widget: datetime
+      required: false
+      time_format: false
+      date_format: DD.MM.YYYY
+      format: YYYY-MM-DD
+  - name: dokumanlar
+    label: Dokümanlar (şartname, kılavuz, şema)
+    label_singular: doküman
+    widget: list
+    required: false
+    summary: '{{fields.baslik}}'
+    collapsed: true
+    fields:
+    - name: baslik
+      label: Başlık
+      widget: string
+      hint: 'Örn: Kollu bariyer teknik şartnamesi'
+    - name: tur
+      label: Tür
+      widget: select
+      required: false
+      options:
+      - Şartname
+      - Teknik kullanım kılavuzu
+      - Kullanım şeması
+      - Katalog
+      - Sertifika
+      - Diğer
+    - name: dosya
+      label: Dosya
+      widget: file
+      hint: PDF önerilir.
+  - name: body
+    label: Ürün metni
+    widget: markdown
+    required: false
+- name: referanslar
+  label: Referanslar
+  label_singular: referans
+  description: Anasayfadaki kayan logo şeridi.
+  folder: src/content/referanslar
+  create: true
+  extension: yml
+  format: yml
+  slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
+  summary: '{{ad}}'
+  sortable_fields:
+  - sira
+  - ad
+  fields:
+  - name: ad
+    label: Firma adı
+    widget: string
+    required: false
+  - name: logo
+    label: Logo
+    widget: image
+    hint: Şeffaf arka planlı PNG ya da SVG en iyi sonucu verir.
+  - name: sira
+    label: Sıra
+    widget: number
+    value_type: int
+    default: 100
