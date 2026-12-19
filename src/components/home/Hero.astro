@@ -17,12 +17,13 @@ import Icon from '../Icon.astro';
             width="1920"
             height="1080"
             class="hero-img absolute inset-0 h-full w-full object-cover"
+            style={`--focus:${s.focus}`}
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : undefined}
           />
-          <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(10,11,13,.82)_0%,rgba(10,11,13,.55)_45%,rgba(10,11,13,.1)_80%)]" />
-          <div class="wrap relative flex h-full flex-col justify-center pb-28 pt-24 text-white lg:pb-36 lg:pt-28">
-            <div class="hero-copy max-w-4xl">
+          <div class:list={["hero-scrim absolute inset-0", s.side === 'right' && 'is-right']} />
+          <div class:list={["wrap relative flex h-full flex-col justify-center pb-28 pt-24 text-white lg:pb-36 lg:pt-28", 'top' in s && s.top && 'lg:justify-start lg:pt-36']}>
+            <div class:list={["hero-copy max-w-4xl", s.side === 'right' && 'lg:ml-auto lg:max-w-[46rem]']}>
               <p class="duo duo-xl">
                 <span class="l"><span>{s.light}</span></span>
                 <span class="b"><span>{s.bold}</span></span>
@@ -83,8 +84,23 @@ import Icon from '../Icon.astro';
     transition: opacity 1s ease;
   }
   .hero-img {
+    object-position: var(--focus, 50% 50%);
     transform: scale(1.12);
     transition: transform 8s linear;
+  }
+  @media (min-width: 64rem) {
+    .hero-img {
+      object-position: 50% 50%;
+    }
+  }
+  /* Okunurluk perdesi: yazının olduğu taraf koyu, kapının olduğu taraf açık */
+  .hero-scrim {
+    background: linear-gradient(90deg, rgba(10, 11, 13, 0.82) 0%, rgba(10, 11, 13, 0.55) 45%, rgba(10, 11, 13, 0.1) 80%);
+  }
+  @media (min-width: 64rem) {
+    .hero-scrim.is-right {
+      background: linear-gradient(270deg, rgba(10, 11, 13, 0.82) 0%, rgba(10, 11, 13, 0.55) 45%, rgba(10, 11, 13, 0.08) 75%);
+    }
   }
   .is-active .hero-img {
     transform: scale(1);
