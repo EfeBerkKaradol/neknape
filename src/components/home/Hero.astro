@@ -1,5 +1,5 @@
 ---
-import { heroSlides, promises, site } from '@/data/site';
+import { heroSlides, site } from '@/data/site';
 import Icon from '../Icon.astro';
 ---
 
@@ -22,7 +22,7 @@ import Icon from '../Icon.astro';
             fetchpriority={i === 0 ? 'high' : undefined}
           />
           <div class:list={["hero-scrim absolute inset-0", s.side === 'right' && 'is-right']} />
-          <div class:list={["hero-inner wrap relative flex h-full flex-col justify-start pb-28 pt-32 text-white lg:justify-center lg:pb-36 lg:pt-28", 'top' in s && s.top && 'is-top lg:!justify-start lg:!pt-36']}>
+          <div class:list={["hero-inner wrap relative flex h-full flex-col justify-start pb-20 pt-32 text-white lg:justify-center lg:pb-24 lg:pt-28", 'top' in s && s.top && 'is-top lg:!justify-start lg:!pt-36']}>
             <div class:list={["hero-copy max-w-4xl", s.side === 'right' && 'lg:ml-auto lg:max-w-[46rem]']}>
               <p class="duo duo-xl">
                 <span class="l"><span>{s.light}</span></span>
@@ -45,7 +45,7 @@ import Icon from '../Icon.astro';
       ))
     }
 
-    <div class="wrap absolute inset-x-0 bottom-[72px] flex gap-3 lg:bottom-[92px]" role="group" aria-label="Slayt seçimi">
+    <div class="wrap absolute inset-x-0 bottom-6 flex gap-3 lg:bottom-8" role="group" aria-label="Slayt seçimi">
       {
         heroSlides.map((s, i) => (
           <button type="button" class="group relative h-8 w-14 sm:w-20" data-dot aria-label={`${s.light} ${s.bold}`}>
@@ -57,19 +57,6 @@ import Icon from '../Icon.astro';
     </div>
   </div>
 
-  <!-- Koyu söz şeridi -->
-  <div class="relative z-10 -mt-14 bg-night/95 text-white lg:-mt-[72px]">
-    <ul class="wrap no-scrollbar flex overflow-x-auto lg:grid lg:grid-cols-4">
-      {
-        promises.map((p) => (
-          <li class="flex h-14 shrink-0 items-center justify-center gap-3 whitespace-nowrap pr-8 text-base font-medium lg:h-[72px] lg:pr-0">
-            <Icon name={p.icon} size={20} class="text-brand" />
-            {p.label}
-          </li>
-        ))
-      }
-    </ul>
-  </div>
 </section>
 
 <style>

@@ -345,20 +345,6 @@ function setupChrome() {
     btn.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç');
   });
 
-  const items = [...document.querySelectorAll<HTMLElement>('[data-ticker] .ticker-item')];
-  if (items.length > 1 && !reduce) {
-    let i = 0;
-    window.setInterval(() => {
-      const cur = items[i];
-      i = (i + 1) % items.length;
-      const next = items[i];
-      cur.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-100%)' }], { duration: 350, easing: 'ease-in' }).onfinish = () => {
-        cur.classList.add('hidden');
-        next.classList.remove('hidden');
-        next.animate([{ opacity: 0, transform: 'translateY(100%)' }, { opacity: 1, transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.22,1,.36,1)' });
-      };
-    }, 4500);
-  }
 }
 
 setupReveal();

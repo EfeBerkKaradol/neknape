@@ -1,5 +1,5 @@
 ---
-import { announcements, nav, site } from '@/data/site';
+import { nav, promises, site } from '@/data/site';
 import Icon from './Icon.astro';
 import { getCollection } from 'astro:content';
 
@@ -8,18 +8,19 @@ const current = Astro.url.pathname.replace(/\.html$/, '');
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
 ---
 
-<div class="bg-night text-[13px] text-white/80">
-  <div class="wrap flex h-9 items-center justify-center overflow-hidden" data-ticker>
+<!-- Söz şeridi: dört madde yavaşça sola kayar (liste iki kez yazılır, döngü dikişsiz) -->
+<div class="bg-night text-[13px] text-white sm:text-sm" aria-label="Neden Neknape">
+  <div class="promise-marquee flex h-10 overflow-hidden" data-marquee>
     {
-      announcements.map((a, i) => (
-        <p class:list={['ticker-item flex items-center gap-2 whitespace-nowrap', i > 0 && 'hidden']}>
-          <span class="h-1.5 w-1.5 rounded-full bg-brand" />
-          <strong class="font-semibold text-white">{a.strong}</strong>
-          <span class="hidden sm:inline">{a.text}</span>
-          <a href={a.href} class="font-semibold text-white underline-offset-4 hover:underline">
-            {a.cta}
-          </a>
-        </p>
+      [0, 1].map((copy) => (
+        <ul class="promise-track flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
+          {[0, 1, 2].flatMap(() => promises).map((p) => (
+            <li class="flex items-center gap-2.5 whitespace-nowrap px-8 font-medium sm:px-12">
+              <Icon name={p.icon} size={16} class="text-brand" />
+              {p.label}
+            </li>
+          ))}
+        </ul>
       ))
     }
   </div>
