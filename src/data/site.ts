@@ -30,6 +30,13 @@ export const nav = [
 
 // Üst banttaki dönen duyurular
 
+// Üst şeritte sırayla tek tek görünen duyurular (söz şeridinin maddeleri de bu akışa katılır)
+export const announcements = [
+  { strong: 'Ücretsiz keşif', text: 'Sahanızı yerinde inceleyip net teklif hazırlıyoruz.', href: '/iletisim', cta: 'Keşif planlayın' },
+  { strong: '7/24 teknik servis', text: 'Montaj sonrası periyodik bakım ve arıza desteği.', href: '/iletisim', cta: 'Servis çağırın' },
+  { strong: 'Türkiye geneli', text: 'Ankara merkezli, tüm Türkiye’de montaj ve servis ağı.', href: '/hakkimizda', cta: 'Bizi tanıyın' },
+] as const;
+
 // Hero slider. light = ince yazılan ilk satır, bold = kalın ikinci satır.
 // side: yazının durduğu taraf (geniş ekran). Görseldeki asıl kapı diğer tarafta kalır.
 export const heroSlides = [

@@ -190,20 +190,3 @@ body {
 [data-header].menu-open .logo-top { opacity: 0; }
 [data-header].menu-open .logo-solid { opacity: 1; }
 
-/* Üst söz şeridi: yavaş, sürekli kayan yazı; üstüne gelince durur */
-.promise-track {
-  animation: promise-scroll 60s linear infinite;
-}
-.promise-marquee:hover .promise-track {
-  animation-play-state: paused;
-}
-@keyframes promise-scroll {
-  to {
-    transform: translateX(-100%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .promise-track {
-    animation: none;
-  }
-}

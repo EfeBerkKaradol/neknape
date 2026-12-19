@@ -1,26 +1,36 @@
 ---
-import { nav, promises, site } from '@/data/site';
+import { announcements, nav, promises, site } from '@/data/site';
 import Icon from './Icon.astro';
 import { getCollection } from 'astro:content';
+
+// Söz maddeleri ile eski duyurular tek akışta. Aynı konuyu anlatan ikisi birleşir:
+// duyurunun cümlesi ve bağlantısı, maddenin simgesiyle görünür ("Ücretsiz keşif" iki kez çıkmasın).
+type Tick = { strong: string; text?: string; href?: string; cta?: string; icon?: string };
+const ticker: Tick[] = promises.map((p) => {
+  const a = announcements.find((x) => p.label.startsWith(x.strong));
+  return a ? { ...a, icon: p.icon } : { strong: p.label, icon: p.icon };
+});
 
 const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
 const current = Astro.url.pathname.replace(/\.html$/, '');
 const isActive = (href: string) => (href === '/' ? current === '/' : current.startsWith(href));
 ---
 
-<!-- Söz şeridi: dört madde yavaşça sola kayar (liste iki kez yazılır, döngü dikişsiz) -->
-<div class="bg-night text-[13px] text-white sm:text-sm" aria-label="Neden Neknape">
-  <div class="promise-marquee flex h-10 overflow-hidden" data-marquee>
+<!-- Üst şerit: duyurular ve sözlerimiz ortada tek tek, sırayla akar -->
+<div class="bg-night text-[13px] text-white/80 sm:text-sm">
+  <div class="wrap flex h-10 items-center justify-center overflow-hidden" data-ticker>
     {
-      [0, 1].map((copy) => (
-        <ul class="promise-track flex shrink-0 items-center" aria-hidden={copy === 1 ? 'true' : undefined}>
-          {[0, 1, 2].flatMap(() => promises).map((p) => (
-            <li class="flex items-center gap-2.5 whitespace-nowrap px-8 font-medium sm:px-12">
-              <Icon name={p.icon} size={16} class="text-brand" />
-              {p.label}
-            </li>
-          ))}
-        </ul>
+      ticker.map((t, i) => (
+        <p class:list={['ticker-item flex items-center gap-2.5 whitespace-nowrap', i > 0 && 'hidden']}>
+          {t.icon ? <Icon name={t.icon} size={16} class="text-brand" /> : <span class="h-1.5 w-1.5 rounded-full bg-brand" />}
+          <strong class="font-semibold text-white">{t.strong}</strong>
+          {t.text && <span class="hidden sm:inline">{t.text}</span>}
+          {t.href && (
+            <a href={t.href} class="font-semibold text-white underline-offset-4 hover:underline">
+              {t.cta}
+            </a>
+          )}
+        </p>
       ))
     }
   </div>
