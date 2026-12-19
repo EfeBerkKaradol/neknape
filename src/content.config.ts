@@ -62,4 +62,17 @@ const referanslar = defineCollection({
     }),
 });
 
-export const collections = { kategoriler, urunler, referanslar };
+// "Sahadan haberler": yönetim panelinden eklenen Instagram gönderileri, her biri bir ürüne bağlı.
+// src/content/sahadan/*.yml. Ürün sayfasının altında ve /sahadan-haberler sayfasında gösterilir.
+const sahadan = defineCollection({
+  loader: glob({ pattern: '*.yml', base: './src/content/sahadan' }),
+  schema: () =>
+    z.object({
+      baglanti: z.string().regex(/instagram\.com\/(p|reel|tv)\//, 'Instagram gönderi bağlantısı olmalı'),
+      urun: reference('urunler'),
+      aciklama: z.string().nullish(),
+      tarih: z.coerce.date(),
+    }),
+});
+
+export const collections = { kategoriler, urunler, referanslar, sahadan };

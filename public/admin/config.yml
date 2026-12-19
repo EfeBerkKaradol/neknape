@@ -16,7 +16,7 @@ backend:
 #   deleteMedia: 'Panel: {{path}} silindi'
 site_url: https://efeberkkaradol.github.io/neknape/
 logo:
-  src: ../img/neknape-logo.png
+  src: img/neknape-logo.svg
 media_folder: public/uploads
 public_folder: /uploads
 slug:
@@ -26,6 +26,91 @@ slug:
 output:
   omit_empty_optional_fields: true
 collections:
+- name: sahadan
+  label: Sahadan haberler (Instagram)
+  label_singular: Instagram gönderisi
+  description: Instagram gönderisinin bağlantısını yapıştırın ve ait olduğu ürünü seçin. Gönderi o ürünün sayfasının altında ve Sahadan Haberler sayfasında görünür.
+  folder: src/content/sahadan
+  create: true
+  extension: yml
+  format: yml
+  slug: '{{year}}{{month}}{{day}}-{{hour}}{{minute}}{{second}}'
+  summary: '{{tarih | date(''DD.MM.YYYY'')}} · {{urun}}'
+  sortable_fields:
+  - tarih
+  fields:
+  - name: baglanti
+    label: Instagram gönderi bağlantısı
+    widget: string
+    pattern:
+    - 'instagram\.com/([\w.]+/)?(p|reel|tv)/'
+    - Instagram'da gönderiyi açıp adres çubuğundaki bağlantıyı yapıştırın (instagram.com/p/... ya da /reel/...).
+    hint: 'Örnek: https://www.instagram.com/p/ABC123xyz/'
+  - name: urun
+    label: Ürün (Kategori › Ürün)
+    widget: select
+    hint: Gönderi bu ürünün sayfasının altında gösterilir.
+    # URUN-SECENEKLERI-BASLA (astro.config.mjs her derlemede ürünlerden üretir, elle düzenlemeyin)
+    options:
+    - label: 'Garaj Kapıları › Seksiyonel Garaj Kapısı'
+      value: 'garaj-kapilari/seksiyonel-garaj-kapisi'
+    - label: 'Endüstriyel Kapılar › Endüstriyel Seksiyonel Kapılar'
+      value: 'endustriyel-kapilar/endustriyel-seksiyonel-kapilar'
+    - label: 'Endüstriyel Kapılar › Yangına Dayanıklı Kepenk ve Seksiyonel Kapı'
+      value: 'endustriyel-kapilar/yangina-dayanikli-kepenk-ve-seksiyonel-kapi'
+    - label: 'Endüstriyel Kapılar › Yüksek Hızlı Kapılar'
+      value: 'endustriyel-kapilar/yuksek-hizli-kapilar'
+    - label: 'Endüstriyel Kapılar › Full Vision Kapılar'
+      value: 'endustriyel-kapilar/full-vision'
+    - label: 'Kepenk Sistemleri › Alüminyum Kepenk'
+      value: 'kepenk-sistemleri/aluminyum-kepenk'
+    - label: 'Kepenk Sistemleri › Çelik Kepenk'
+      value: 'kepenk-sistemleri/celik-kepenk'
+    - label: 'Kepenk Sistemleri › Sac Çelik Kepenk'
+      value: 'kepenk-sistemleri/sac-kepenk'
+    - label: 'Kepenk Sistemleri › Yangına Dayanıklı Kepenk'
+      value: 'kepenk-sistemleri/yangina-dayanikli-kepenk'
+    - label: 'Bariyer › Kollu Bariyer'
+      value: 'bariyer/kollu-bariyer'
+    - label: 'Bariyer › Mantar Bariyer'
+      value: 'bariyer/mantar-bariyer'
+    - label: 'Bariyer › Zincir Bariyer'
+      value: 'bariyer/zincir-bariyer'
+    - label: 'Bahçe Kapıları › Asma Kapı'
+      value: 'bahce-kapilari/asma-kapi'
+    - label: 'Bahçe Kapıları › Dairesel Kanatlı Kapı'
+      value: 'bahce-kapilari/dairesel-kanatli-kapi'
+    - label: 'Bahçe Kapıları › Kayar Kapı'
+      value: 'bahce-kapilari/kayar-kapi'
+    - label: 'Radarlı Kapılar › 90 Derece Açılır Kapılar'
+      value: 'radarli-kapilar/90-derece-acilir-kapilar'
+    - label: 'Radarlı Kapılar › Döner Kapılar'
+      value: 'radarli-kapilar/doner-kapilar'
+    - label: 'Radarlı Kapılar › Hermetik Hastane Kapısı'
+      value: 'radarli-kapilar/hermetik-hastane-kapisi'
+    - label: 'Radarlı Kapılar › Kayar Fotoselli Kapı'
+      value: 'radarli-kapilar/kayar-radarli-kapi'
+    - label: 'Yangın Kapıları › Çift Kanatlı Yangın Kapısı'
+      value: 'yangin-kapilari/cift-kanatli-yangin-kapisi'
+    - label: 'Yangın Kapıları › Tek Kanatlı Yangın Kapısı'
+      value: 'yangin-kapilari/tek-kanatli-yangin-kapisi'
+    - label: 'Yükleme Körükleri ve Rampa Sistemleri › Rampa Sistemleri'
+      value: 'pompa-sistemleri'
+    - label: 'Yükleme Körükleri ve Rampa Sistemleri › Yükleme Körükleri'
+      value: 'yukleme-korukleri-ve-rampa-sistemleri/yukleme-korukleri'
+    - label: 'Ankara Plaka Tanıma Sistemi › Plaka Tanıma Sistemi'
+      value: 'ankara-plaka-tanima-sistemi/plaka-tanima-sistemi'
+    # URUN-SECENEKLERI-BITTI
+  - name: aciklama
+    label: Kısa not
+    widget: string
+    required: false
+    hint: İsteğe bağlı. Gönderinin altında görünür, örneğin "Etimesgut fabrika montajı".
+  - name: tarih
+    label: Eklenme tarihi
+    widget: datetime
+    default: '{{now}}'
+    hint: Sahadan Haberler sayfası bu tarihe göre en yeniden eskiye sıralanır.
 - name: urun-garaj-kapilari
   label: Garaj Kapıları
   label_singular: ürün
@@ -1276,9 +1361,9 @@ collections:
     widget: markdown
     required: false
 - name: referanslar
-  label: Referanslar
-  label_singular: referans
-  description: Anasayfadaki kayan logo şeridi.
+  label: Bize güvenen kurumlar
+  label_singular: kurum logosu
+  description: Anasayfadaki "Bize güvenen kurumlar" logo şeridi. Yeni logo eklemek için "Yeni" düğmesine basın.
   folder: src/content/referanslar
   create: true
   extension: yml

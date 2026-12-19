@@ -25,6 +25,7 @@ export const nav = [
   { href: '/', label: 'Anasayfa' },
   { href: '/hakkimizda', label: 'Kurumsal' },
   { href: '/urunler', label: 'Ürünler' },
+  { href: '/sahadan-haberler', label: 'Sahadan Haberler' },
   { href: '/iletisim', label: 'İletişim' },
 ] as const;
 

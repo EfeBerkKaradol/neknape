@@ -7,6 +7,7 @@ import Products from '@/components/home/Products.astro';
 import Icon from '@/components/Icon.astro';
 import ProjectGallery from '@/components/ProjectGallery.astro';
 import DocumentList from '@/components/DocumentList.astro';
+import InstagramPost from '@/components/InstagramPost.astro';
 import { urunSlug, urunUrl } from '@/lib/urls';
 import { hasBody } from '@/lib/content';
 
@@ -20,6 +21,8 @@ const kategori = await getEntry(urun.data.kategori);
 const { Content } = await render(urun);
 const kardesler = (await getCollection('urunler', (u) => u.data.kategori.id === kategori.id && u.id !== urun.id)).sort((a, b) => a.data.order - b.data.order);
 const lead = urun.data.summary ?? kategori.data.summary;
+// Bu ürüne bağlanan Instagram gönderileri, en yeni önce
+const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === urun.id)).sort((a, b) => b.data.tarih.getTime() - a.data.tarih.getTime());
 ---
 
 <BaseLayout title={urun.data.title} description={lead}>
@@ -73,6 +76,28 @@ const lead = urun.data.summary ?? kategori.data.summary;
       <QuoteCard title="Bu ürün için teklif alın" text={`${urun.data.title} için ölçüyü yerinde alıp net fiyat verelim.`} />
     </aside>
   </section>
+
+  {
+    gonderiler.length > 0 && (
+      <section class="bg-mist py-20 lg:py-28" aria-labelledby="sahadan-baslik">
+        <div class="wrap">
+          <div class="flex flex-wrap items-end justify-between gap-6">
+            <h2 id="sahadan-baslik" class="duo"><span class="l">Sahadan</span><span class="b">bu ürün.</span></h2>
+            <a href="/sahadan-haberler" class="group inline-flex min-h-11 items-center gap-2 font-semibold">
+              Tüm sahadan haberler <Icon name="arrow" size={18} class="text-brand transition-transform group-hover:translate-x-1" />
+            </a>
+          </div>
+          <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {gonderiler.map((g, i) => (
+              <li data-reveal style={`--i:${i % 3}`}>
+                <InstagramPost baglanti={g.data.baglanti} tarih={g.data.tarih} aciklama={g.data.aciklama} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
 
   {urun.data.galeri.length > 0 && <ProjectGallery items={urun.data.galeri} title={urun.data.title} />}
 

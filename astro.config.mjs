@@ -51,12 +51,50 @@ function adminSeed() {
         /** @param {string} d @returns {string[]} */
         const walk = (d) =>
           fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])) : [];
-        const files = ['src/content/urunler', 'src/content/referanslar'].flatMap((d) => walk(d)).filter((f) => /\.(md|yml)$/.test(f));
+        const files = ['src/content/urunler', 'src/content/referanslar', 'src/content/sahadan'].flatMap((d) => walk(d)).filter((f) => /\.(md|yml)$/.test(f));
         for (const f of files) {
           fs.mkdirSync(path.join(out, path.dirname(f)), { recursive: true });
           fs.copyFileSync(f, path.join(out, f));
         }
         fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ files: files.map((f) => f.split(path.sep).join('/')) }, null, 1));
+      },
+    },
+  };
+}
+
+// Panelde Instagram gönderisi eklerken seçilen ürün listesi, ürün dosyalarından üretilip
+// public/admin/config.yml içindeki işaretli bölüme yazılır (geliştirme ve derleme başında).
+/** @returns {import('astro').AstroIntegration} */
+function adminProductOptions() {
+  return {
+    name: 'admin-product-options',
+    hooks: {
+      'astro:config:setup': () => {
+        const file = 'public/admin/config.yml';
+        /** @param {string} f @param {string} key */
+        const field = (f, key) => (fs.readFileSync(f, 'utf8').match(new RegExp(`^${key}:\\s*['"]?(.+?)['"]?\\s*$`, 'm')) || [])[1];
+        const kategoriler = Object.fromEntries(
+          fs.readdirSync('src/content/kategoriler').filter((f) => f.endsWith('.md')).map((f) => {
+            const p = path.join('src/content/kategoriler', f);
+            return [f.replace(/\.md$/, ''), { title: field(p, 'title'), order: Number(field(p, 'order') ?? 100) }];
+          }),
+        );
+        const urunler = Object.keys(kategoriler).flatMap((k) => {
+          const d = path.join('src/content/urunler', k);
+          return fs.existsSync(d)
+            ? fs.readdirSync(d).filter((f) => f.endsWith('.md')).map((f) => {
+                const p = path.join(d, f);
+                // Astro, dosyada slug varsa kaydın kimliği olarak onu kullanır
+                return { value: field(p, 'slug') ?? `${k}/${f.replace(/\.md$/, '')}`, label: `${kategoriler[k].title} › ${field(p, 'title')}`, ko: kategoriler[k].order, uo: Number(field(p, 'order') ?? 100) };
+              })
+            : [];
+        });
+        urunler.sort((a, b) => a.ko - b.ko || a.uo - b.uo || a.label.localeCompare(b.label, 'tr'));
+        const q = (/** @type {string} */ v) => `'${v.replace(/'/g, "''")}'`;
+        const block = ['    options:', ...urunler.flatMap((u) => [`    - label: ${q(u.label)}`, `      value: ${q(u.value)}`])].join('\n');
+        const yml = fs.readFileSync(file, 'utf8');
+        const next = yml.replace(/(# URUN-SECENEKLERI-BASLA[^\n]*\n)[\s\S]*?(\n\s*# URUN-SECENEKLERI-BITTI)/, `$1${block}$2`);
+        if (next !== yml) fs.writeFileSync(file, next);
       },
     },
   };
@@ -69,6 +107,6 @@ export default defineConfig({
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
   trailingSlash: 'never',
   build: { format: 'file' },
-  integrations: [sitemap(), basePrefix(), adminSeed()],
+  integrations: [adminProductOptions(), sitemap(), basePrefix(), adminSeed()],
   vite: { plugins: [tailwindcss()] },
 });

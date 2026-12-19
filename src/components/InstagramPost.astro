@@ -1,0 +1,51 @@
+---
+// Tek bir Instagram gönderisi: Instagram'ın kendi gömme penceresi, altında tarih ve (istenirse) bağlı ürün.
+import { instagramEmbed, tarihYaz } from '@/lib/instagram';
+import Icon from './Icon.astro';
+
+interface Props {
+  baglanti: string;
+  tarih: Date;
+  aciklama?: string | null;
+  urun?: { title: string; href: string };
+}
+const { baglanti, tarih, aciklama, urun } = Astro.props;
+const embed = instagramEmbed(baglanti);
+---
+
+<figure class="ig-post flex flex-col bg-white p-3">
+  {
+    embed ? (
+      <iframe src={embed} title={aciklama || 'Instagram gönderisi'} loading="lazy" class="ig-frame w-full" scrolling="no" allowtransparency="true" />
+    ) : (
+      <a href={baglanti} target="_blank" rel="noopener" class="grid aspect-square place-items-center bg-mist font-semibold">Gönderiyi Instagram'da açın</a>
+    )
+  }
+  <figcaption class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-1 pt-3 text-sm text-ink-soft">
+    <time datetime={tarih.toISOString()}>{tarihYaz(tarih)}</time>
+    {
+      urun ? (
+        <a href={urun.href} class="inline-flex items-center gap-1.5 font-semibold text-ink hover:text-brand">
+          {urun.title} <Icon name="arrow" size={14} class="text-brand" />
+        </a>
+      ) : (
+        <a href={baglanti} target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 font-semibold text-ink hover:text-brand">
+          <Icon name="instagram" size={14} class="text-brand" /> Instagram'da aç
+        </a>
+      )
+    }
+  </figcaption>
+  {aciklama && <p class="px-1 pt-1 text-base">{aciklama}</p>}
+</figure>
+
+<style>
+  /* Instagram'ın gömme penceresi: üstte hesap satırı, kare görsel, altta beğeni satırı */
+  .ig-post {
+    container-type: inline-size;
+  }
+  .ig-frame {
+    height: calc(100cqw + 190px);
+    border: 0;
+    background: #fff;
+  }
+</style>
