@@ -51,7 +51,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
                   {item.label}
                   <Icon name="chevron" size={14} class="transition-transform group-hover:rotate-180" />
                 </a>
-                <div class="invisible absolute left-1/2 top-full mt-3 w-[640px] before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-[''] -translate-x-1/2 translate-y-2 bg-white p-6 opacity-0 shadow-xl transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+                <div class="invisible absolute left-1/2 top-full mt-3 w-[640px] text-ink before:absolute before:inset-x-0 before:-top-3 before:h-3 before:content-[''] -translate-x-1/2 translate-y-2 bg-white p-6 opacity-0 shadow-xl transition-all duration-300 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
                   <ul class="grid grid-cols-2 gap-x-6 gap-y-1">
                     {kategoriler.map((k) => (
                       <li>
