@@ -234,7 +234,6 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
         panel.hidden = false;
         render();
       };
-      if (sessionStorage.getItem(KEY) === HASH) open();
       $('[data-gate-form]').addEventListener('submit', async (e) => {
         e.preventDefault();
         if ((await sha256(sifre.value)) === HASH) {
@@ -447,6 +446,9 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
         logoMsg.className = 'mt-4 min-h-6 text-sm text-ink';
         logoMsg.textContent = 'Logo eklendi. Anasayfadaki "Bize güvenen kurumlar" şeridinde görebilirsiniz.';
       });
+
+      // Bu oturumda zaten giriş yapıldıysa paneli doğrudan aç (bütün tanımlardan sonra)
+      if (sessionStorage.getItem(KEY) === HASH) open();
     </script>
   </body>
 </html>
