@@ -186,6 +186,22 @@ body {
 @media (min-width: 64rem) { [data-header]:not([data-top]) :is(.logo-top, .logo-solid) { height: 4rem; } }
 [data-header] :is(.logo-top, .logo-solid) { transition: opacity 0.3s, height 0.3s; }
 /* Mobil menü açıkken çubuk beyaz olur */
+/* En üstte: arama ve teklif gizli, menü bağlantıları daha aralıklı. Kaydırınca ikisi de yerine gelir. */
+[data-header] .hdr-actions {
+  max-width: 43rem;
+  overflow: hidden;
+  padding: 1.5rem; /* gölgeler kesilmesin */
+  margin: -1.5rem;
+  transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s, visibility 0s;
+}
+[data-header][data-top]:not(.menu-open) .hdr-actions {
+  max-width: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition: max-width 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s, visibility 0s 0.45s;
+}
+[data-header] .hdr-nav { transition: gap 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+[data-header][data-top] .hdr-nav { gap: 2.5rem; }
 [data-header].menu-open { background: #fff; }
 [data-header].menu-open .logo-top { opacity: 0; }
 [data-header].menu-open .logo-solid { opacity: 1; }

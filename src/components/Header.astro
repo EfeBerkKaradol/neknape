@@ -49,7 +49,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     </a>
 
 <nav aria-label="Ana menü" class="hidden lg:block">
-      <ul class="hdr-tone flex items-center gap-1 text-base font-medium">
+      <ul class="hdr-tone hdr-nav flex items-center gap-1 text-base font-medium">
         {
           nav.map((item) =>
             item.href === '/urunler' ? (
@@ -92,6 +92,8 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
     </nav>
 
     <div class="flex items-center gap-5">
+      <!-- Arama ve teklif: en üstte gizli, kaydırınca beyaz çubukla birlikte gelir -->
+      <div class="hdr-actions flex items-center gap-5">
       <a href={site.phoneHref} class="hidden items-center gap-3 xl:flex">
         <span class="grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-[0_6px_24px_rgba(0,0,0,0.12)]"><Icon name="phone" size={18} /></span>
         <span class="hdr-tone leading-tight">
@@ -100,6 +102,7 @@ const isActive = (href: string) => (href === '/' ? current === '/' : current.sta
         </span>
       </a>
       <a href="/iletisim" class="btn max-sm:!hidden">Teklif Al <Icon name="arrow" size={18} /></a>
+      </div>
       <button
         type="button"
         class="grid h-11 w-11 place-items-center rounded-full bg-white text-ink shadow-[0_6px_24px_rgba(0,0,0,0.12)] lg:hidden"
