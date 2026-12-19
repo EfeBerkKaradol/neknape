@@ -13,7 +13,7 @@ const gonderiler = (await getCollection('sahadan'))
   .sort((a, b) => b.data.tarih.getTime() - a.data.tarih.getTime())
   .map((g) => {
     const urun = urunler.find((u) => u.id === g.data.urun.id);
-    return { ...g.data, urun: urun ? { title: urun.data.title, href: urunUrl(urun) } : undefined };
+    return { ...g.data, id: g.id, urun: urun ? { title: urun.data.title, href: urunUrl(urun) } : undefined };
   });
 const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her gönderinin altında ilgili ürünün sayfasına geçebilirsiniz.';
 ---
@@ -24,7 +24,7 @@ const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her 
   <section class="wrap py-20 lg:py-28" aria-label="Gönderiler">
     <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" hidden={gonderiler.length === 0} data-sahadan-list>
       {gonderiler.map((g) => (
-        <li data-t={g.tarih.getTime()}>
+        <li data-t={g.tarih.getTime()} data-id={g.id}>
           <InstagramPost baglanti={g.baglanti} tarih={g.tarih} aciklama={g.aciklama} urun={g.urun} />
         </li>
       ))}
@@ -42,9 +42,9 @@ const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her 
 </BaseLayout>
 
 <script>
-  import { load, postCardHtml } from '@/lib/demo-store';
+  import { pending, postCardHtml } from '@/lib/demo-store';
   const list = document.querySelector<HTMLElement>('[data-sahadan-list]')!;
-  const posts = load().posts;
+  const posts = pending([...list.querySelectorAll<HTMLElement>('[data-id]')].map((li) => li.dataset.id!)).posts;
   if (posts.length) {
     const refs = new Map(
       [...(document.querySelector<HTMLTemplateElement>('[data-urun-refs]')?.content.querySelectorAll<HTMLAnchorElement>('a') ?? [])].map((a) => [a.dataset.id!, { title: a.textContent!, href: a.getAttribute('href')! }]),

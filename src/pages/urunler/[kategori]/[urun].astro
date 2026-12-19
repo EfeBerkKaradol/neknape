@@ -88,7 +88,7 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
       </div>
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-sahadan-list data-urun={urun.id}>
         {gonderiler.map((g) => (
-          <li data-t={g.data.tarih.getTime()}>
+          <li data-t={g.data.tarih.getTime()} data-id={g.id}>
             <InstagramPost baglanti={g.data.baglanti} tarih={g.data.tarih} aciklama={g.data.aciklama} />
           </li>
         ))}
@@ -102,9 +102,11 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
 </BaseLayout>
 
 <script>
-  import { load, postCardHtml } from '@/lib/demo-store';
+  import { pending, postCardHtml } from '@/lib/demo-store';
+  // Panelde eklenip henüz yayına girmemiş gönderiler (yayına girenler data-id ile ayıklanır)
   const list = document.querySelector<HTMLElement>('[data-sahadan-list]');
-  const posts = list ? load().posts.filter((p) => p.urun === list.dataset.urun) : [];
+  const built = list ? [...list.querySelectorAll<HTMLElement>('[data-id]')].map((li) => li.dataset.id!) : [];
+  const posts = list ? pending(built).posts.filter((p) => p.urun === list.dataset.urun) : [];
   if (list && posts.length) {
     for (const p of posts) {
       const li = document.createElement('li');

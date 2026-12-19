@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 
 // Referanslar src/content/referanslar altında; panelde (/admin) eklenenler betikle eklenir. Logolar iki şeride bölünür, şeritler ters yönde kayar.
-const files = (await getCollection('referanslar')).sort((a, b) => a.data.sira - b.data.sira || a.id.localeCompare(b.id)).map((r) => r.data);
+const files = (await getCollection('referanslar')).sort((a, b) => a.data.sira - b.data.sira || a.id.localeCompare(b.id)).map((r) => ({ ...r.data, id: r.id }));
 const half = Math.ceil(files.length / 2);
 const rows = [files.slice(0, half), files.slice(half)];
 ---
@@ -19,7 +19,7 @@ const rows = [files.slice(0, half), files.slice(half)];
         <div class="overflow-hidden" data-logo-row={r + 1}>
           <ul class:list={['marquee items-center', r === 1 && 'rev']} style={`--dur:${row.length * 3.2}s`}>
             {[...row, ...row].map((f, i) => (
-              <li class="flex h-16 w-44 shrink-0 items-center justify-center px-6 sm:w-52" aria-hidden={i >= row.length ? 'true' : undefined}>
+              <li class="flex h-16 w-44 shrink-0 items-center justify-center px-6 sm:w-52" aria-hidden={i >= row.length ? 'true' : undefined} data-id={f.id}>
                 <img src={f.logo} alt={i >= row.length ? '' : f.ad || 'Referans firma logosu'} loading="lazy" class="max-h-12 w-auto max-w-full object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0" />
               </li>
             ))}
@@ -32,8 +32,8 @@ const rows = [files.slice(0, half), files.slice(half)];
 
 <script>
   // Panelde bu tarayıcıda eklenen logolar ilk şeride eklenir (şerit iki kopyadan oluşur, ikisine de eklenir)
-  import { load } from '@/lib/demo-store';
-  const logos = load().logos;
+  import { pending } from '@/lib/demo-store';
+  const logos = pending([...document.querySelectorAll<HTMLElement>('[data-logos] [data-id]')].map((li) => li.dataset.id!)).logos;
   const ul = document.querySelector<HTMLElement>('[data-logo-row="1"] ul');
   if (ul && logos.length) {
     const items = [...ul.children] as HTMLElement[];
