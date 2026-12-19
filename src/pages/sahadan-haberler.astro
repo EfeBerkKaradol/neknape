@@ -22,22 +22,41 @@ const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her 
   <PageHero title="Sahadan haberler" lead={lead} crumbs={[{ href: '/sahadan-haberler', label: 'Sahadan haberler' }]} />
 
   <section class="wrap py-20 lg:py-28" aria-label="Gönderiler">
-    {
-      gonderiler.length > 0 ? (
-        <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {gonderiler.map((g, i) => (
-            <li data-reveal style={`--i:${i % 3}`}>
-              <InstagramPost baglanti={g.baglanti} tarih={g.tarih} aciklama={g.aciklama} urun={g.urun} />
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div class="bg-mist p-8 lg:p-12">
-          <h2 class="text-2xl font-semibold tracking-tight">Henüz paylaşım eklenmedi.</h2>
-          <p class="mt-3 max-w-xl text-lg text-ink-soft">Sahadaki işlerimizi Instagram hesabımızda da paylaşıyoruz.</p>
-          <a href={site.social.instagram} target="_blank" rel="noopener" class="btn mt-8"><Icon name="instagram" size={18} /> Instagram'da takip edin</a>
-        </div>
-      )
-    }
+    <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" hidden={gonderiler.length === 0} data-sahadan-list>
+      {gonderiler.map((g) => (
+        <li data-t={g.tarih.getTime()}>
+          <InstagramPost baglanti={g.baglanti} tarih={g.tarih} aciklama={g.aciklama} urun={g.urun} />
+        </li>
+      ))}
+    </ul>
+    <div class="bg-mist p-8 lg:p-12" hidden={gonderiler.length > 0} data-sahadan-empty>
+      <h2 class="text-2xl font-semibold tracking-tight">Henüz paylaşım eklenmedi.</h2>
+      <p class="mt-3 max-w-xl text-lg text-ink-soft">Sahadaki işlerimizi Instagram hesabımızda da paylaşıyoruz.</p>
+      <a href={site.social.instagram} target="_blank" rel="noopener" class="btn mt-8"><Icon name="instagram" size={18} /> Instagram'da takip edin</a>
+    </div>
+    <!-- Ürün adları ve adresleri (panelde bu tarayıcıda eklenen gönderilerin kartları için) -->
+    <template data-urun-refs>
+      {urunler.map((u) => <a data-id={u.id} href={urunUrl(u)}>{u.data.title}</a>)}
+    </template>
   </section>
 </BaseLayout>
+
+<script>
+  import { load, postCardHtml } from '@/lib/demo-store';
+  const list = document.querySelector<HTMLElement>('[data-sahadan-list]')!;
+  const posts = load().posts;
+  if (posts.length) {
+    const refs = new Map(
+      [...(document.querySelector<HTMLTemplateElement>('[data-urun-refs]')?.content.querySelectorAll<HTMLAnchorElement>('a') ?? [])].map((a) => [a.dataset.id!, { title: a.textContent!, href: a.getAttribute('href')! }]),
+    );
+    for (const p of posts) {
+      const li = document.createElement('li');
+      li.dataset.t = String(new Date(p.tarih).getTime());
+      li.innerHTML = postCardHtml(p, refs.get(p.urun));
+      list.append(li);
+    }
+    [...list.children].sort((a, b) => Number((b as HTMLElement).dataset.t) - Number((a as HTMLElement).dataset.t)).forEach((li) => list.append(li));
+    list.hidden = false;
+    document.querySelector<HTMLElement>('[data-sahadan-empty]')!.hidden = true;
+  }
+</script>

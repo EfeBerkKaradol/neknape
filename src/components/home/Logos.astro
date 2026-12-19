@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 
-// Referanslar yönetim panelinden eklenir (src/content/referanslar). Logolar iki şeride bölünür, şeritler ters yönde kayar.
+// Referanslar src/content/referanslar altında; panelde (/admin) eklenenler betikle eklenir. Logolar iki şeride bölünür, şeritler ters yönde kayar.
 const files = (await getCollection('referanslar')).sort((a, b) => a.data.sira - b.data.sira || a.id.localeCompare(b.id)).map((r) => r.data);
 const half = Math.ceil(files.length / 2);
 const rows = [files.slice(0, half), files.slice(half)];
@@ -11,7 +11,7 @@ const rows = [files.slice(0, half), files.slice(half)];
 <section class="overflow-hidden pb-16 pt-7 lg:pb-24 lg:pt-9" aria-labelledby="referanslar-baslik" data-logos>
   <div class="wrap mb-5 flex items-baseline justify-between gap-6 lg:mb-7">
     <h2 id="referanslar-baslik" class="text-lg font-semibold tracking-tight lg:text-xl">Bize güvenen kurumlar</h2>
-    <p class="hidden text-base text-ink-soft sm:block">{files.length} kurumsal referans</p>
+    <p class="hidden text-base text-ink-soft sm:block"><span data-logo-count>{files.length}</span> kurumsal referans</p>
   </div>
   <div class="marquee-wrap flex flex-col gap-6" aria-label="Referans logoları">
     {
@@ -29,3 +29,29 @@ const rows = [files.slice(0, half), files.slice(half)];
     }
   </div>
 </section>
+
+<script>
+  // Panelde bu tarayıcıda eklenen logolar ilk şeride eklenir (şerit iki kopyadan oluşur, ikisine de eklenir)
+  import { load } from '@/lib/demo-store';
+  const logos = load().logos;
+  const ul = document.querySelector<HTMLElement>('[data-logo-row="1"] ul');
+  if (ul && logos.length) {
+    const items = [...ul.children] as HTMLElement[];
+    const half = items.length / 2;
+    const make = (l: { ad?: string; logo: string }, copy: boolean) => {
+      const li = items[0].cloneNode(true) as HTMLElement;
+      const img = li.querySelector('img')!;
+      img.src = l.logo;
+      img.alt = copy ? '' : l.ad || 'Referans firma logosu';
+      if (copy) li.setAttribute('aria-hidden', 'true');
+      else li.removeAttribute('aria-hidden');
+      return li;
+    };
+    let last = items[half - 1];
+    logos.forEach((l) => { const li = make(l, false); last.after(li); last = li; });
+    logos.forEach((l) => ul.append(make(l, true)));
+    ul.style.setProperty('--dur', `${(half + logos.length) * 3.2}s`);
+    const c = document.querySelector('[data-logo-count]');
+    if (c) c.textContent = String(Number(c.textContent) + logos.length);
+  }
+</script>

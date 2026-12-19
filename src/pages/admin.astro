@@ -1,6 +1,30 @@
 ---
-// /admin: panelin ön giriş sayfası. Şifre doğruysa Sveltia CMS bu sayfada açılır.
-// Panel ayarı public/admin/config.yml, demo içerik derlemede dist/admin/seed altına yazılır.
+// /admin: Neknape yönetim paneli. Önce şifre sorulur, ardından iki bölüm açılır:
+// "Sahadan haberler" (ürüne bağlı Instagram gönderileri) ve "Bize güvenen kurumlar" (logolar).
+// DEMO: Kayıtlar bu tarayıcıda tutulur (src/lib/demo-store.ts); site sayfaları bunları kendi içeriğine ekler.
+// Not: Site sunucusuz olduğu için şifre kontrolü tarayıcıda yapılır, gerçek bir güvenlik katmanı değildir.
+import '@/styles/global.css';
+import { getCollection } from 'astro:content';
+import Icon from '@/components/Icon.astro';
+import { tarihYaz } from '@/lib/instagram';
+
+const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
+const urunler = await getCollection('urunler');
+const gruplar = kategoriler
+  .map((k) => ({
+    id: k.id,
+    title: k.data.title,
+    urunler: urunler
+      .filter((u) => u.data.kategori.id === k.id)
+      .sort((a, b) => a.data.order - b.data.order)
+      .map((u) => ({ id: u.id, title: u.data.title })),
+  }))
+  .filter((g) => g.urunler.length > 0);
+const urunAdi = Object.fromEntries(gruplar.flatMap((g) => g.urunler.map((u) => [u.id, `${g.title} › ${u.title}`])));
+
+const yayindakiGonderiler = (await getCollection('sahadan')).sort((a, b) => b.data.tarih.getTime() - a.data.tarih.getTime());
+const yayindakiLogolar = (await getCollection('referanslar')).sort((a, b) => a.data.sira - b.data.sira).map((r) => r.data);
+const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3'; // SHA-256 ("123")
 ---
 
 <!doctype html>
@@ -9,161 +33,419 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
-    <!-- Demo modu: panel açılışta sitenin mevcut ürün, referans ve gönderi içeriğiyle doldurulur (manifest derlemede üretilir). -->
-    <link rel="cms-config-url" href="/admin/config.yml" type="application/yaml" />
-    <link rel="cms-seed-url" href="/admin/seed/manifest.json" />
-    <title>Neknape Yönetim Paneli</title>
-    <style is:inline>
-      .gate {
-        position: fixed;
-        inset: 0;
-        z-index: 10;
-        display: grid;
-        place-items: center;
-        padding: 1.5rem;
-        background: #0e0f12;
-        font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-        color: #16181c;
-      }
-      .gate form {
-        width: 100%;
-        max-width: 26rem;
-        background: #fff;
-        padding: 2.5rem 2rem 2rem;
-      }
-      .gate img {
-        display: block;
-        height: 3.5rem;
-        width: auto;
-      }
-      .gate h1 {
-        margin: 2rem 0 0.25rem;
-        font-size: 1.5rem;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-      }
-      .gate p {
-        margin: 0;
-        font-size: 1rem;
-        color: #4a4f57;
-      }
-      .gate label {
-        display: block;
-        margin-top: 1.75rem;
-        font-size: 0.95rem;
-        font-weight: 600;
-      }
-      .gate input {
-        box-sizing: border-box;
-        width: 100%;
-        margin-top: 0.5rem;
-        padding: 0.85rem 1rem;
-        font: inherit;
-        font-size: 1rem;
-        border: 2px solid #d9dadd;
-        border-radius: 0;
-        outline: none;
-        transition: border-color 0.2s;
-      }
-      .gate input:focus {
-        border-color: #8f1923;
-      }
-      .gate input[aria-invalid='true'] {
-        border-color: #c2272d;
-      }
-      .gate .err {
-        min-height: 1.4rem;
-        margin-top: 0.5rem;
-        font-size: 0.9rem;
-        color: #c2272d;
-      }
-      .gate button {
-        width: 100%;
-        margin-top: 0.75rem;
-        padding: 0.95rem 1rem;
-        font: inherit;
-        font-weight: 600;
-        color: #fff;
-        background: #8f1923;
-        border: 0;
-        cursor: pointer;
-        transition: background 0.2s, transform 0.1s;
-      }
-      .gate button:hover {
-        background: #74131c;
-      }
-      .gate button:active {
-        transform: translateY(1px);
-      }
-      .gate a {
-        display: inline-block;
-        margin-top: 1.25rem;
-        font-size: 0.95rem;
-        color: #4a4f57;
-      }
-    </style>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <title>Yönetim paneli | Neknape</title>
   </head>
-  <body>
-    <!--
-      Ön giriş: şifre doğruysa oturum boyunca panel açılır.
-      Not: Site sunucusuz (statik) olduğu için bu kontrol tarayıcıda yapılır; gerçek bir güvenlik katmanı değildir.
-      Gerçek kullanımda panel kayıtlarını siteye yazmak için GitHub girişi (config.yml'deki github bloğu) kullanılır.
-    -->
-    <div class="gate" data-gate>
-      <form data-gate-form novalidate>
-        <img src="/img/neknape-logo.svg" alt="Neknape" width="255" height="76" />
-        <h1>Yönetim paneli</h1>
-        <p>Devam etmek için panel şifresini girin.</p>
-        <label for="sifre">Şifre</label>
-        <input id="sifre" name="sifre" type="password" autocomplete="current-password" required aria-describedby="sifre-hata" autofocus />
-        <div id="sifre-hata" class="err" role="alert"></div>
-        <button type="submit">Giriş yap</button>
-        <a href="/">← Siteye dön</a>
+  <body class="min-h-svh bg-mist text-ink">
+    <!-- 1. Ön giriş -->
+    <div class="fixed inset-0 z-10 grid place-items-center bg-night p-6" data-gate>
+      <form class="w-full max-w-md bg-white px-8 pb-8 pt-10" data-gate-form novalidate>
+        <img src="/img/neknape-logo.svg" alt="Neknape" width="255" height="76" class="h-14 w-auto" />
+        <h1 class="mt-8 text-2xl font-bold tracking-tight">Yönetim paneli</h1>
+        <p class="mt-1 text-ink-soft">Devam etmek için panel şifresini girin.</p>
+        <label for="sifre" class="mt-7 block font-semibold">Şifre</label>
+        <input id="sifre" type="password" autocomplete="current-password" required aria-describedby="sifre-hata" class="field mt-2" autofocus />
+        <p id="sifre-hata" class="mt-2 min-h-6 text-sm text-[#c2272d]" role="alert"></p>
+        <button type="submit" class="btn mt-2 w-full justify-center">Giriş yap</button>
+        <a href="/" class="mt-5 inline-block text-ink-soft underline-offset-4 hover:underline">← Siteye dön</a>
       </form>
     </div>
 
-    <script is:inline>
-      // Şifrenin kendisi değil SHA-256 özeti saklanır.
-      const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
+    <!-- 2. Panel -->
+    <div hidden data-panel>
+      <header class="bg-white">
+        <div class="wrap flex h-20 items-center justify-between gap-6">
+          <a href="/" class="flex items-center gap-4">
+            <img src="/img/neknape-logo.svg" alt="Neknape" width="255" height="76" class="h-11 w-auto" />
+            <span class="hidden border-l border-black/10 pl-4 font-semibold sm:block">Yönetim paneli</span>
+          </a>
+          <div class="flex items-center gap-5 text-base">
+            <a href="/" class="font-medium hover:text-brand">Siteyi aç</a>
+            <button type="button" class="font-medium hover:text-brand" data-logout>Çıkış</button>
+          </div>
+        </div>
+      </header>
+
+      <p class="bg-night px-4 py-2.5 text-center text-sm text-white/85">
+        <strong class="text-white">Demo:</strong> Eklediğiniz kayıtlar yalnızca bu tarayıcıda saklanır ve bu tarayıcıda sitede görünür.
+      </p>
+
+      <main class="wrap py-10 lg:py-14">
+        <div class="flex gap-2" role="tablist" aria-label="Bölümler">
+          <button type="button" role="tab" class="tab" aria-selected="true" aria-controls="bolum-sahadan" id="sekme-sahadan" data-tab="sahadan">
+            <Icon name="instagram" size={18} /> Sahadan haberler
+          </button>
+          <button type="button" role="tab" class="tab" aria-selected="false" aria-controls="bolum-kurumlar" id="sekme-kurumlar" data-tab="kurumlar">
+            <Icon name="users" size={18} /> Bize güvenen kurumlar
+          </button>
+        </div>
+
+        <!-- Sahadan haberler -->
+        <section id="bolum-sahadan" role="tabpanel" aria-labelledby="sekme-sahadan" class="mt-6 grid gap-6 lg:grid-cols-12" data-pane="sahadan">
+          <form class="bg-white p-6 lg:col-span-5 lg:p-8" data-post-form novalidate>
+            <h2 class="text-xl font-semibold tracking-tight">Instagram gönderisi ekle</h2>
+            <p class="mt-1 text-ink-soft">Gönderi seçtiğiniz ürünün sayfasının altında ve Sahadan Haberler sayfasında görünür.</p>
+
+            <label for="baglanti" class="mt-6 block font-semibold">Gönderi bağlantısı</label>
+            <input id="baglanti" name="baglanti" type="url" inputmode="url" required placeholder="https://www.instagram.com/p/..." aria-describedby="baglanti-not" class="field mt-2" />
+            <p id="baglanti-not" class="mt-1.5 text-sm text-ink-soft">Instagram'da gönderiyi açın, adres çubuğundaki bağlantıyı kopyalayıp yapıştırın.</p>
+
+            <label for="kategori" class="mt-5 block font-semibold">Kategori</label>
+            <select id="kategori" name="kategori" required class="field mt-2" data-kategori>
+              <option value="">Kategori seçin</option>
+              {gruplar.map((g) => <option value={g.id}>{g.title}</option>)}
+            </select>
+
+            <label for="urun" class="mt-5 block font-semibold">Ürün</label>
+            <select id="urun" name="urun" required disabled class="field mt-2" data-urun>
+              <option value="">Önce kategori seçin</option>
+            </select>
+
+            <label for="aciklama" class="mt-5 block font-semibold">Kısa not <span class="font-normal text-ink-soft">(isteğe bağlı)</span></label>
+            <input id="aciklama" name="aciklama" type="text" maxlength="120" placeholder="Örn. Etimesgut fabrika montajı" class="field mt-2" />
+
+            <label for="tarih" class="mt-5 block font-semibold">Tarih</label>
+            <input id="tarih" name="tarih" type="date" required class="field mt-2" />
+
+            <p class="mt-4 min-h-6 text-sm" role="status" data-post-msg></p>
+            <button type="submit" class="btn mt-1 w-full justify-center">Gönderiyi ekle <Icon name="arrow" size={18} /></button>
+          </form>
+
+          <div class="bg-white p-6 lg:col-span-7 lg:p-8">
+            <h2 class="text-xl font-semibold tracking-tight">Eklenen gönderiler</h2>
+            <p class="mt-1 text-ink-soft">En yeni en üstte.</p>
+            <ul class="mt-6 divide-y divide-black/[0.07]" data-post-list>
+              {
+                yayindakiGonderiler.map((g) => (
+                  <li class="flex items-center justify-between gap-4 py-4" data-t={g.data.tarih.getTime()}>
+                    <span class="min-w-0">
+                      <a href={g.data.baglanti} target="_blank" rel="noopener" class="block truncate font-semibold hover:text-brand">{g.data.aciklama || g.data.baglanti}</a>
+                      <span class="text-sm text-ink-soft">{urunAdi[g.data.urun.id] ?? g.data.urun.id} · {tarihYaz(g.data.tarih)}</span>
+                    </span>
+                    <span class="shrink-0 text-sm text-ink-soft">Sitede yayında</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="py-4 text-ink-soft" hidden={yayindakiGonderiler.length > 0} data-post-empty>Henüz gönderi eklenmedi.</p>
+          </div>
+        </section>
+
+        <!-- Bize güvenen kurumlar -->
+        <section id="bolum-kurumlar" role="tabpanel" aria-labelledby="sekme-kurumlar" class="mt-6 grid gap-6 lg:grid-cols-12" hidden data-pane="kurumlar">
+          <form class="bg-white p-6 lg:col-span-5 lg:p-8" data-logo-form novalidate>
+            <h2 class="text-xl font-semibold tracking-tight">Kurum logosu ekle</h2>
+            <p class="mt-1 text-ink-soft">Logo anasayfadaki "Bize güvenen kurumlar" şeridine eklenir.</p>
+
+            <label for="ad" class="mt-6 block font-semibold">Kurum adı</label>
+            <input id="ad" name="ad" type="text" required maxlength="80" class="field mt-2" />
+
+            <label for="logo" class="mt-5 block font-semibold">Logo</label>
+            <input id="logo" name="logo" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" required aria-describedby="logo-not" class="field mt-2 file:mr-4 file:border-0 file:bg-mist file:px-3 file:py-1.5 file:font-semibold" />
+            <p id="logo-not" class="mt-1.5 text-sm text-ink-soft">PNG, JPG, WebP ya da SVG. Şeffaf arka planlı logo en iyi sonucu verir.</p>
+            <div class="mt-4 hidden h-24 place-items-center bg-mist p-4" data-logo-preview><img alt="Seçilen logonun önizlemesi" class="max-h-16 w-auto" /></div>
+
+            <p class="mt-4 min-h-6 text-sm" role="status" data-logo-msg></p>
+            <button type="submit" class="btn mt-1 w-full justify-center">Logoyu ekle <Icon name="arrow" size={18} /></button>
+          </form>
+
+          <div class="bg-white p-6 lg:col-span-7 lg:p-8">
+            <h2 class="text-xl font-semibold tracking-tight">Sitedeki logolar <span class="font-normal text-ink-soft" data-logo-count>({yayindakiLogolar.length})</span></h2>
+            <ul class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4" data-logo-list>
+              {
+                yayindakiLogolar.map((l) => (
+                  <li class="flex h-24 items-center justify-center bg-mist p-4">
+                    <img src={l.logo} alt={l.ad || 'Referans firma logosu'} loading="lazy" class="max-h-12 w-auto max-w-full object-contain" />
+                  </li>
+                ))
+              }
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Ürün listesi (kategori seçilince ürün kutusunu doldurmak için) -->
+    <script type="application/json" data-gruplar set:html={JSON.stringify(gruplar)} />
+    <script is:inline define:vars={{ HASH }}>window.__NK_HASH = HASH;</script>
+
+    <style>
+      .field {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        font-size: 1rem;
+        background: #fff;
+        border: 2px solid #d9dadd;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .field:focus-visible {
+        border-color: var(--color-brand);
+      }
+      .field[aria-invalid='true'] {
+        border-color: #c2272d;
+      }
+      .field:disabled {
+        background: var(--color-mist);
+        color: var(--color-ink-soft);
+      }
+      .tab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.9rem;
+        padding: 0 1.25rem;
+        font-weight: 600;
+        background: #fff;
+        transition: background-color 0.2s, color 0.2s;
+      }
+      .tab:hover {
+        color: var(--color-brand);
+      }
+      .tab[aria-selected='true'] {
+        background: var(--color-night);
+        color: #fff;
+      }
+      .tab:focus-visible {
+        outline: 2px solid var(--color-brand);
+        outline-offset: 2px;
+      }
+    </style>
+
+    <script>
+      import { load, save, newId, type DemoData } from '@/lib/demo-store';
+      import { instagramEmbed, tarihYaz } from '@/lib/instagram';
+
+      type Grup = { id: string; title: string; urunler: { id: string; title: string }[] };
+      const HASH = (window as unknown as { __NK_HASH: string }).__NK_HASH;
       const KEY = 'nk-admin';
-      const gate = document.querySelector('[data-gate]');
-      const form = document.querySelector('[data-gate-form]');
-      const input = form.querySelector('input');
-      const err = document.getElementById('sifre-hata');
+      const $ = <T extends Element = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+      const gruplar: Grup[] = JSON.parse($('[data-gruplar]').textContent || '[]');
+      const urunAdi = new Map(gruplar.flatMap((g) => g.urunler.map((u) => [u.id, `${g.title} › ${u.title}`] as const)));
 
-      const sha256 = async (text) => {
-        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-        return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-      };
-
-      const openPanel = () => {
+      /* ---------- Ön giriş ---------- */
+      const gate = $('[data-gate]');
+      const panel = $('[data-panel]');
+      const sifre = $<HTMLInputElement>('#sifre');
+      const sha256 = async (t: string) =>
+        [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)))].map((b) => b.toString(16).padStart(2, '0')).join('');
+      const open = () => {
         gate.remove();
-        // Demo modu: "Start Demo" düğmesine kendiliğinden basılır, panel doğrudan açılır.
-        new MutationObserver((_, obs) => {
-          const btn = [...document.querySelectorAll('button')].find((b) => /Start Demo|Demo/i.test(b.textContent || ''));
-          if (btn) { obs.disconnect(); btn.click(); }
-        }).observe(document.documentElement, { childList: true, subtree: true });
-        const s = document.createElement('script');
-        s.src = 'https://unpkg.com/@sveltia/cms@5/dist/sveltia-cms.js';
-        document.body.append(s);
+        panel.hidden = false;
+        render();
       };
-
-      if (sessionStorage.getItem(KEY) === HASH) openPanel();
-
-      form.addEventListener('submit', async (e) => {
+      if (sessionStorage.getItem(KEY) === HASH) open();
+      $('[data-gate-form]').addEventListener('submit', async (e) => {
         e.preventDefault();
-        if ((await sha256(input.value)) === HASH) {
+        if ((await sha256(sifre.value)) === HASH) {
           sessionStorage.setItem(KEY, HASH);
-          openPanel();
+          open();
         } else {
-          input.setAttribute('aria-invalid', 'true');
-          err.textContent = 'Şifre yanlış. Tekrar deneyin.';
-          input.select();
+          sifre.setAttribute('aria-invalid', 'true');
+          $('#sifre-hata').textContent = 'Şifre yanlış. Tekrar deneyin.';
+          sifre.select();
         }
       });
-      input.addEventListener('input', () => {
-        input.removeAttribute('aria-invalid');
-        err.textContent = '';
+      sifre.addEventListener('input', () => {
+        sifre.removeAttribute('aria-invalid');
+        $('#sifre-hata').textContent = '';
+      });
+      $('[data-logout]').addEventListener('click', () => {
+        sessionStorage.removeItem(KEY);
+        location.reload();
+      });
+
+      /* ---------- Sekmeler ---------- */
+      const tabs = [...document.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+      const select = (name: string) =>
+        tabs.forEach((t) => {
+          const on = t.dataset.tab === name;
+          t.setAttribute('aria-selected', String(on));
+          t.tabIndex = on ? 0 : -1;
+          $(`[data-pane="${t.dataset.tab}"]`).hidden = !on;
+        });
+      tabs.forEach((t, i) => {
+        t.addEventListener('click', () => select(t.dataset.tab!));
+        t.addEventListener('keydown', (e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+          const next = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+          select(next.dataset.tab!);
+          next.focus();
+        });
+      });
+      select('sahadan');
+
+      /* ---------- Kayıtları listele ---------- */
+      const postList = $('[data-post-list]');
+      const logoList = $('[data-logo-list]');
+      const builtLogos = logoList.children.length;
+      const removeBtn = (label: string) =>
+        `<button type="button" class="shrink-0 text-sm font-semibold text-ink-soft hover:text-brand" aria-label="${label}">Sil</button>`;
+
+      function render() {
+        const d = load();
+        postList.querySelectorAll('[data-local]').forEach((n) => n.remove());
+        logoList.querySelectorAll('[data-local]').forEach((n) => n.remove());
+
+        for (const p of d.posts) {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-4 py-4';
+          li.dataset.local = p.id;
+          li.dataset.t = String(new Date(p.tarih).getTime());
+          const a = document.createElement('a');
+          a.href = p.baglanti;
+          a.target = '_blank';
+          a.rel = 'noopener';
+          a.className = 'block truncate font-semibold hover:text-brand';
+          a.textContent = p.aciklama || p.baglanti;
+          const meta = document.createElement('span');
+          meta.className = 'text-sm text-ink-soft';
+          meta.textContent = `${urunAdi.get(p.urun) ?? p.urun} · ${tarihYaz(new Date(p.tarih))}`;
+          const left = document.createElement('span');
+          left.className = 'min-w-0';
+          left.append(a, meta);
+          li.append(left);
+          li.insertAdjacentHTML('beforeend', removeBtn('Gönderiyi sil'));
+          li.querySelector('button')!.addEventListener('click', () => {
+            const n = load();
+            n.posts = n.posts.filter((x) => x.id !== p.id);
+            save(n);
+            render();
+          });
+          postList.append(li);
+        }
+        [...postList.children]
+          .sort((a, b) => Number((b as HTMLElement).dataset.t) - Number((a as HTMLElement).dataset.t))
+          .forEach((li) => postList.append(li));
+        $('[data-post-empty]').hidden = postList.children.length > 0;
+
+        for (const l of d.logos) {
+          const li = document.createElement('li');
+          li.className = 'relative flex h-24 items-center justify-center bg-mist p-4';
+          li.dataset.local = l.id;
+          const img = document.createElement('img');
+          img.src = l.logo;
+          img.alt = l.ad || 'Referans firma logosu';
+          img.className = 'max-h-12 w-auto max-w-full object-contain';
+          li.append(img);
+          li.insertAdjacentHTML('beforeend', removeBtn(`${l.ad || 'Logo'} logosunu sil`).replace('class="', 'class="absolute right-2 top-1.5 '));
+          li.querySelector('button')!.addEventListener('click', () => {
+            const n = load();
+            n.logos = n.logos.filter((x) => x.id !== l.id);
+            save(n);
+            render();
+          });
+          logoList.prepend(li);
+        }
+        $('[data-logo-count]').textContent = `(${builtLogos + d.logos.length})`;
+      }
+
+      /* ---------- Gönderi ekle ---------- */
+      const postForm = $<HTMLFormElement>('[data-post-form]');
+      const kat = $<HTMLSelectElement>('[data-kategori]');
+      const urun = $<HTMLSelectElement>('[data-urun]');
+      const tarih = $<HTMLInputElement>('#tarih');
+      const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      tarih.value = today();
+      kat.addEventListener('change', () => {
+        const g = gruplar.find((x) => x.id === kat.value);
+        urun.innerHTML = '';
+        urun.add(new Option(g ? 'Ürün seçin' : 'Önce kategori seçin', ''));
+        g?.urunler.forEach((u) => urun.add(new Option(u.title, u.id)));
+        urun.disabled = !g;
+      });
+      const postMsg = $('[data-post-msg]');
+      const invalid = (el: HTMLElement, msg: string) => {
+        el.setAttribute('aria-invalid', 'true');
+        el.focus();
+        postMsg.className = 'mt-4 min-h-6 text-sm text-[#c2272d]';
+        postMsg.textContent = msg;
+      };
+      postForm.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
+      postForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const f = new FormData(postForm);
+        const baglanti = String(f.get('baglanti') || '').trim();
+        if (!instagramEmbed(baglanti)) return invalid($('#baglanti'), 'Bu bir Instagram gönderi bağlantısı değil. instagram.com/p/... ya da /reel/... ile başlamalı.');
+        if (!kat.value) return invalid(kat, 'Kategori seçin.');
+        if (!urun.value) return invalid(urun, 'Ürün seçin.');
+        const gun = String(f.get('tarih') || today());
+        // Aynı gün eklenenler sırasını korusun diye günün saatini de ekleriz
+        const now = new Date();
+        const t = new Date(`${gun}T${now.toTimeString().slice(0, 8)}`);
+        const d: DemoData = load();
+        d.posts.push({ id: newId(), baglanti, urun: urun.value, aciklama: String(f.get('aciklama') || '').trim() || undefined, tarih: t.toISOString() });
+        save(d);
+        render();
+        postForm.reset();
+        tarih.value = today();
+        urun.innerHTML = '<option value="">Önce kategori seçin</option>';
+        urun.disabled = true;
+        postMsg.className = 'mt-4 min-h-6 text-sm text-ink';
+        postMsg.textContent = 'Gönderi eklendi. Ürün sayfasında ve Sahadan Haberler sayfasında görebilirsiniz.';
+      });
+
+      /* ---------- Logo ekle ---------- */
+      const logoForm = $<HTMLFormElement>('[data-logo-form]');
+      const file = $<HTMLInputElement>('#logo');
+      const preview = $('[data-logo-preview]');
+      const logoMsg = $('[data-logo-msg]');
+      let logoData = '';
+      // Logo en fazla 480 piksel genişliğe küçültülür, tarayıcı hafızası dolmasın
+      const shrink = (f: File) =>
+        new Promise<string>((resolve, reject) => {
+          const r = new FileReader();
+          r.onload = () => {
+            const src = String(r.result);
+            if (f.type === 'image/svg+xml') return resolve(src);
+            const img = new Image();
+            img.onload = () => {
+              const s = Math.min(1, 480 / img.width);
+              const c = document.createElement('canvas');
+              c.width = Math.round(img.width * s);
+              c.height = Math.round(img.height * s);
+              c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/png'));
+            };
+            img.onerror = reject;
+            img.src = src;
+          };
+          r.onerror = reject;
+          r.readAsDataURL(f);
+        });
+      file.addEventListener('change', async () => {
+        const f = file.files?.[0];
+        logoData = f ? await shrink(f) : '';
+        preview.classList.toggle('hidden', !logoData);
+        preview.classList.toggle('grid', !!logoData);
+        preview.querySelector('img')!.src = logoData;
+      });
+      logoForm.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
+      logoForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const ad = $<HTMLInputElement>('#ad');
+        const fail = (el: HTMLElement, msg: string) => {
+          el.setAttribute('aria-invalid', 'true');
+          el.focus();
+          logoMsg.className = 'mt-4 min-h-6 text-sm text-[#c2272d]';
+          logoMsg.textContent = msg;
+        };
+        if (!ad.value.trim()) return fail(ad, 'Kurum adını yazın.');
+        if (!logoData) return fail(file, 'Bir logo dosyası seçin.');
+        const d = load();
+        d.logos.push({ id: newId(), ad: ad.value.trim(), logo: logoData });
+        try {
+          save(d);
+        } catch {
+          return fail(file, 'Logo dosyası çok büyük. Daha küçük bir dosya deneyin.');
+        }
+        render();
+        logoForm.reset();
+        logoData = '';
+        preview.classList.add('hidden');
+        preview.classList.remove('grid');
+        logoMsg.className = 'mt-4 min-h-6 text-sm text-ink';
+        logoMsg.textContent = 'Logo eklendi. Anasayfadaki "Bize güvenen kurumlar" şeridinde görebilirsiniz.';
       });
     </script>
   </body>

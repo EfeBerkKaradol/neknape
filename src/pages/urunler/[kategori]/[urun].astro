@@ -77,29 +77,42 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
     </aside>
   </section>
 
-  {
-    gonderiler.length > 0 && (
-      <section class="bg-mist py-20 lg:py-28" aria-labelledby="sahadan-baslik">
-        <div class="wrap">
-          <div class="flex flex-wrap items-end justify-between gap-6">
-            <h2 id="sahadan-baslik" class="duo"><span class="l">Sahadan</span><span class="b">bu ürün.</span></h2>
-            <a href="/sahadan-haberler" class="group inline-flex min-h-11 items-center gap-2 font-semibold">
-              Tüm sahadan haberler <Icon name="arrow" size={18} class="text-brand transition-transform group-hover:translate-x-1" />
-            </a>
-          </div>
-          <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {gonderiler.map((g, i) => (
-              <li data-reveal style={`--i:${i % 3}`}>
-                <InstagramPost baglanti={g.data.baglanti} tarih={g.data.tarih} aciklama={g.data.aciklama} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-    )
-  }
+  <!-- Panelden eklenen gönderiler: derlenmiş olanlar burada; bu tarayıcıda panelde eklenenler betikle eklenir -->
+  <section class="bg-mist py-20 lg:py-28" aria-labelledby="sahadan-baslik" hidden={gonderiler.length === 0} data-sahadan-section>
+    <div class="wrap">
+      <div class="flex flex-wrap items-end justify-between gap-6">
+        <h2 id="sahadan-baslik" class="duo"><span class="l">Sahadan</span><span class="b">bu ürün.</span></h2>
+        <a href="/sahadan-haberler" class="group inline-flex min-h-11 items-center gap-2 font-semibold">
+          Tüm sahadan haberler <Icon name="arrow" size={18} class="text-brand transition-transform group-hover:translate-x-1" />
+        </a>
+      </div>
+      <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-sahadan-list data-urun={urun.id}>
+        {gonderiler.map((g) => (
+          <li data-t={g.data.tarih.getTime()}>
+            <InstagramPost baglanti={g.data.baglanti} tarih={g.data.tarih} aciklama={g.data.aciklama} />
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
 
   {urun.data.galeri.length > 0 && <ProjectGallery items={urun.data.galeri} title={urun.data.title} />}
 
   <Products slider exclude={kategori.id} light="Diğer" bold="ürün gruplarımız." lead="" class="border-t border-black/[0.07]" />
 </BaseLayout>
+
+<script>
+  import { load, postCardHtml } from '@/lib/demo-store';
+  const list = document.querySelector<HTMLElement>('[data-sahadan-list]');
+  const posts = list ? load().posts.filter((p) => p.urun === list.dataset.urun) : [];
+  if (list && posts.length) {
+    for (const p of posts) {
+      const li = document.createElement('li');
+      li.dataset.t = String(new Date(p.tarih).getTime());
+      li.innerHTML = postCardHtml(p);
+      list.append(li);
+    }
+    [...list.children].sort((a, b) => Number((b as HTMLElement).dataset.t) - Number((a as HTMLElement).dataset.t)).forEach((li) => list.append(li));
+    list.closest<HTMLElement>('[data-sahadan-section]')!.hidden = false;
+  }
+</script>

@@ -51,7 +51,7 @@ const urunler = defineCollection({
     }),
 });
 
-// Referans logoları: src/content/referanslar/*.yml (yönetim panelinden eklenir)
+// Referans logoları: src/content/referanslar/*.yml
 const referanslar = defineCollection({
   loader: glob({ pattern: '*.yml', base: './src/content/referanslar' }),
   schema: () =>
