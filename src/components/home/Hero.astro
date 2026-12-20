@@ -139,10 +139,14 @@ import Icon from '../Icon.astro';
       height: 2.5rem;
     }
   }
-  /* Kısa telefon ekranı (ör. 360x640): koyu alan biraz daha aşağı iner */
+  /* Kısa telefon ekranı (ör. 360x640): koyu alan biraz daha aşağı iner, kapıların üstü boş kalsın */
   @media (max-width: 40rem) and (max-height: 760px) {
     .hero-inner {
       padding-top: 6.5rem;
+    }
+    /* sağ alttaki arama butonu bu ekranlarda görünür kalır */
+    .hero-cta > a + a {
+      display: none;
     }
     .hero-scrim {
       background: linear-gradient(180deg, rgba(10, 11, 13, 0.92) 0%, rgba(10, 11, 13, 0.82) 38%, rgba(10, 11, 13, 0.45) 56%, rgba(10, 11, 13, 0) 72%);

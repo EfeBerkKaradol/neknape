@@ -427,7 +427,9 @@ function setupTouch() {
   }
   const call = document.querySelector<HTMLElement>('[data-float-call]');
   const hero = document.querySelector<HTMLElement>('[data-hero]');
-  if (call && hero && 'IntersectionObserver' in window) {
+  // Kısa telefon ekranında hero'daki arama bağlantısı gizli; o zaman yüzen buton görünür kalır
+  const short = window.matchMedia('(max-width: 40rem) and (max-height: 760px)').matches;
+  if (call && hero && !short && 'IntersectionObserver' in window) {
     new IntersectionObserver((entries) => {
       call.classList.toggle('is-hidden', entries[0].isIntersecting);
     }, { threshold: 0.35 }).observe(hero);
