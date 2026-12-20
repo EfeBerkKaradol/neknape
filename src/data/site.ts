@@ -120,3 +120,14 @@ export const process = [
 
 // Referans logoları: public/img/referans altında (mevcut siteden alındı).
 export const referenceCount = 63;
+
+// Çözüm ortaklarımız: ürünlerini kurduğumuz ve birlikte çalıştığımız markalar (ürün sayfaları ve Kurumsal)
+export const partners = [
+  { ad: 'Maygis', logo: '/img/ortaklar/maygis.webp', href: 'https://www.maygis.com.tr' },
+  { ad: 'BFT', logo: '/img/ortaklar/bft.webp' },
+  { ad: 'Nice', logo: '/img/ortaklar/nice.webp' },
+  { ad: 'Optima', logo: '/img/ortaklar/optima.webp' },
+  { ad: 'Somfy', logo: '/img/ortaklar/somfy.webp' },
+  { ad: 'Mosel', logo: '/img/ortaklar/mosel.webp' },
+  { ad: 'Goxu', logo: '/img/ortaklar/goxu.webp' },
+] as const;

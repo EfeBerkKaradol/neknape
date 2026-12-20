@@ -8,6 +8,7 @@ import Icon from '@/components/Icon.astro';
 import ProjectGallery from '@/components/ProjectGallery.astro';
 import DocumentList from '@/components/DocumentList.astro';
 import InstagramPost from '@/components/InstagramPost.astro';
+import Partners from '@/components/Partners.astro';
 import { urunSlug, urunUrl } from '@/lib/urls';
 import { hasBody } from '@/lib/content';
 
@@ -97,6 +98,8 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
   </section>
 
   {urun.data.galeri.length > 0 && <ProjectGallery items={urun.data.galeri} title={urun.data.title} />}
+
+  <Partners class="border-t border-black/[0.07]" />
 
   <Products slider exclude={kategori.id} light="Diğer" bold="ürün gruplarımız." lead="" class="border-t border-black/[0.07]" />
 </BaseLayout>

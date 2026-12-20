@@ -1,0 +1,36 @@
+---
+// Çözüm ortaklarımız: ürünlerini kurduğumuz ve birlikte çalıştığımız markalar.
+// Liste src/data/site.ts > partners. Logolar public/img/ortaklar altında.
+import { partners } from '@/data/site';
+import Duo from './Duo.astro';
+
+interface Props {
+  class?: string;
+}
+const { class: cls } = Astro.props;
+---
+
+<section class:list={['py-20 lg:py-28', cls]} aria-labelledby="ortaklar-baslik">
+  <div class="wrap grid gap-10 lg:grid-cols-12 lg:items-end">
+    <div id="ortaklar-baslik" class="lg:col-span-5"><Duo light="Çözüm" bold="ortaklarımız." /></div>
+    <p class="text-lg text-ink-soft lg:col-span-6 lg:col-start-7" data-reveal>
+      Ürünlerini kurduğumuz ve birlikte çalıştığımız markalar. Doğru motoru ve sistemi işin ihtiyacına göre bu markalar arasından seçiyoruz.
+    </p>
+  </div>
+  <ul class="wrap mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+    {
+      partners.map((p, i) => {
+        const inner = <img src={p.logo} alt={p.ad} loading="lazy" class="max-h-14 w-auto max-w-[75%] object-contain grayscale-[35%] transition duration-300 group-hover:grayscale-0" />;
+        return (
+          <li data-reveal style={`--i:${i % 7}`}>
+            {'href' in p ? (
+              <a href={p.href} target="_blank" rel="noopener" class="group flex h-28 items-center justify-center bg-mist transition-colors hover:bg-white hover:shadow-[0_0_0_2px_var(--color-brand)]" aria-label={`${p.ad} (yeni sekmede açılır)`}>{inner}</a>
+            ) : (
+              <div class="group flex h-28 items-center justify-center bg-mist">{inner}</div>
+            )}
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
