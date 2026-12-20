@@ -22,7 +22,7 @@ const { class: cls } = Astro.props;
       partners.map((p, i) => {
         const inner = <img src={p.logo} alt={p.ad} loading="lazy" class="max-h-14 w-auto max-w-[75%] object-contain grayscale-[35%] transition duration-300 group-hover:grayscale-0" />;
         return (
-          <li data-reveal style={`--i:${i % 7}`}>
+          <li class="max-sm:last:odd:col-span-2" data-reveal style={`--i:${i % 7}`}>
             {'href' in p ? (
               <a href={p.href} target="_blank" rel="noopener" class="group flex h-28 items-center justify-center bg-mist transition-colors hover:bg-white hover:shadow-[0_0_0_2px_var(--color-brand)]" aria-label={`${p.ad} (yeni sekmede açılır)`}>{inner}</a>
             ) : (
