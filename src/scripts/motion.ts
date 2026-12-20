@@ -199,7 +199,7 @@ function setupExpand() {
       // bölüm ekranın altından girerken 0, ortasına gelince 1
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
       return () => {
-      const inset = (1 - p) * 9; // yüzde
+      const inset = (1 - p) * (window.innerWidth < 640 ? 4 : 9); // yüzde; telefonda başlık kırpılmasın diye az
       const radius = (1 - p) * 24;
       media.style.clipPath = `inset(${inset}% ${inset}% ${inset * 0.4}% ${inset}% round ${radius}px)`;
       if (img) img.style.transform = `scale(${1.15 - p * 0.15})`;
@@ -409,7 +409,33 @@ function setupChrome() {
   }
 }
 
+/* ---------- Dokunmatik ekran: fotoğraflar ekrana girerken hafifçe yaklaşır; arama butonu ---------- */
+function setupTouch() {
+  if ('IntersectionObserver' in window && window.matchMedia('(hover: none)').matches) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        }
+      },
+      { rootMargin: '0px 0px -8% 0px' },
+    );
+    document.querySelectorAll('[data-touch-zoom]').forEach((el) => io.observe(el));
+  }
+  const call = document.querySelector<HTMLElement>('[data-float-call]');
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  if (call && hero && 'IntersectionObserver' in window) {
+    new IntersectionObserver((entries) => {
+      call.classList.toggle('is-hidden', entries[0].isIntersecting);
+    }, { threshold: 0.35 }).observe(hero);
+  }
+}
+
 setupReveal();
+setupTouch();
 setupOdometers();
 setupHero();
 setupExpand();

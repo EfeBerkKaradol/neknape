@@ -55,7 +55,7 @@ const ctaSpan = `--s1:1;--s2:${fill(2)};--s3:${fill(3)};--s4:${fill(4)}`;
                 data-slide-card
               >
                 <span class="block aspect-[16/9] overflow-hidden bg-black/5">
-                  {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" draggable="false" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+                  {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" draggable="false" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" data-touch-zoom />}
                 </span>
                 <span class="flex flex-1 flex-col p-6">
                   <span class="flex items-start justify-between gap-3">
@@ -89,7 +89,7 @@ const ctaSpan = `--s1:1;--s2:${fill(2)};--s3:${fill(3)};--s4:${fill(4)}`;
           <li data-reveal style={`--i:${i % 4}`}>
             <a href={`/urunler/${k.id}`} class="group flex h-full flex-col overflow-hidden bg-mist transition-colors duration-300 hover:bg-night hover:text-white">
               <span class="block aspect-[16/9] overflow-hidden bg-black/5">
-                {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />}
+                {k.data.cover && <img src={k.data.cover} alt="" width="622" height="350" loading="lazy" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" data-touch-zoom />}
               </span>
               <span class="flex flex-1 flex-col p-6">
                 <span class="flex items-start justify-between gap-3">

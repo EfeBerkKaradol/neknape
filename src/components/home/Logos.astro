@@ -20,7 +20,7 @@ const rows = [files.slice(0, half), files.slice(half)];
           <ul class:list={['marquee items-center', r === 1 && 'rev']} style={`--dur:${row.length * 3.2}s`}>
             {[...row, ...row].map((f, i) => (
               <li class="flex h-16 w-44 shrink-0 items-center justify-center px-6 sm:w-52" aria-hidden={i >= row.length ? 'true' : undefined} data-id={f.id}>
-                <img src={f.logo} alt={i >= row.length ? '' : f.ad || 'Referans firma logosu'} loading="lazy" class="max-h-12 w-auto max-w-full object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0" />
+                <img src={f.logo} alt={i >= row.length ? '' : f.ad || 'Referans firma logosu'} loading="lazy" class="max-h-12 w-auto max-w-full object-contain opacity-60 grayscale transition duration-300 hover:opacity-100 hover:grayscale-0" data-touch-color />
               </li>
             ))}
           </ul>

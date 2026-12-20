@@ -9,6 +9,9 @@ import Icon from '../Icon.astro';
     {
       heroSlides.map((s, i) => (
         <div class="hero-slide absolute inset-0" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${heroSlides.length}`} aria-hidden={i === 0 ? 'false' : 'true'} class:list={[i === 0 && 'is-active']}>
+          <picture>
+          {/* Telefonda dikey kırpılmış görsel: yatay görsel büyütülüp bulanıklaşmasın */}
+          <source media="(max-width: 40rem)" srcset={`${s.image}-dikey.webp`} width="720" height="1080" />
           <img
             src={`${s.image}.webp`}
             srcset={`${s.image}-960.webp 960w, ${s.image}.webp 1920w`}
@@ -21,6 +24,7 @@ import Icon from '../Icon.astro';
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : undefined}
           />
+          </picture>
           <div class:list={["hero-scrim absolute inset-0", s.side === 'right' && 'is-right']} />
           <div class:list={["hero-inner wrap relative flex h-full flex-col justify-start pb-20 pt-32 text-white lg:justify-center lg:pb-24 lg:pt-28", 'top' in s && s.top && 'is-top lg:!justify-start lg:!pt-36']}>
             <div class:list={["hero-copy max-w-4xl", s.side === 'right' && 'lg:ml-auto lg:max-w-[46rem]']}>

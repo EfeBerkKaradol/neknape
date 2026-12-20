@@ -3,7 +3,7 @@ import { sectors } from '@/data/site';
 import Duo from '../Duo.astro';
 ---
 
-<!-- Altı sektör: masaüstünde 3'lü, tablette 2'li, telefonda tek sütun. Görseller 16:9 kırpılır;
+<!-- Altı sektör: masaüstünde 3'lü, tablette 2'li, telefonda parmakla yana kaydırılan sıra. Görseller 16:9 kırpılır;
      kaynakların çoğu 350 px yüksekliğinde olduğundan kartlar bundan büyük çizilmez, görüntü bozulmaz. -->
 <section class="bg-mist py-24 lg:py-32">
   <div class="wrap">
@@ -13,12 +13,12 @@ import Duo from '../Duo.astro';
         Villa garajından lojistik deposuna, hastane girişinden hangar kapısına; her yapının kapısı başka bir ihtiyaçtan doğar.
       </p>
     </div>
-    <ol class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+    <ol class="snap-row -mx-[clamp(1rem,3vw,2rem)] flex gap-4 overflow-x-auto px-[clamp(1rem,3vw,2rem)] sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:px-0 lg:grid-cols-3">
       {
         sectors.map((s, i) => (
-          <li class="group overflow-hidden bg-white" data-reveal style={`--i:${i % 3}`}>
+          <li class="group w-[82vw] max-w-[340px] shrink-0 snap-start overflow-hidden bg-white sm:w-auto sm:max-w-none" data-reveal style={`--i:${i % 3}`}>
             <div class="aspect-[16/9] overflow-hidden">
-              <img src={s.image} alt="" width="622" height="350" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" />
+              <img src={s.image} alt="" width="622" height="350" class="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" data-touch-zoom loading="lazy" />
             </div>
             <div class="p-6">
               <h3 class="text-xl font-semibold tracking-tight">{s.title}</h3>

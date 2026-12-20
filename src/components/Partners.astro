@@ -20,7 +20,7 @@ const { class: cls } = Astro.props;
   <ul class="wrap mt-12 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
     {
       partners.map((p, i) => {
-        const inner = <img src={p.logo} alt={p.ad} loading="lazy" class="max-h-14 w-auto max-w-[75%] object-contain grayscale-[35%] transition duration-300 group-hover:grayscale-0" />;
+        const inner = <img src={p.logo} alt={p.ad} loading="lazy" class="max-h-14 w-auto max-w-[75%] object-contain grayscale-[35%] transition duration-300 group-hover:grayscale-0" data-touch-color />;
         return (
           <li class="max-sm:last:odd:col-span-2" data-reveal style={`--i:${i % 7}`}>
             {'href' in p ? (

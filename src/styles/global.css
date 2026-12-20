@@ -228,3 +228,46 @@ body {
 .group:hover > .nav-link::after,
 .group:focus-within > .nav-link::after,
 .nav-link.is-active::after { transform: scaleX(1); }
+
+/* ---------- Telefon ve dokunmatik ekranlar ---------- */
+/* Parmakla yana kaydırılan kart sırası */
+.snap-row {
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: clamp(1rem, 3vw, 2rem);
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.snap-row::-webkit-scrollbar {
+  display: none;
+}
+@media (min-width: 40rem) {
+  .snap-row {
+    scroll-snap-type: none;
+  }
+}
+/* Fare yoksa üstüne gelince olan renklenme hep açık, yakınlaşma da ekrana girerken olur */
+@media (hover: none) {
+  [data-touch-color] {
+    filter: none !important;
+    opacity: 1 !important;
+  }
+  [data-touch-caption] {
+    opacity: 1 !important;
+    background: linear-gradient(0deg, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0) 60%) !important;
+  }
+}
+@media (hover: none) and (prefers-reduced-motion: no-preference) {
+  [data-touch-zoom] {
+    transform: scale(1.12);
+    transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  [data-touch-zoom].is-in {
+    transform: scale(1);
+  }
+}
+/* Arama butonu: ana sayfanın ilk ekranında (orada zaten arama düğmesi var) gizli */
+.float-call.is-hidden {
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+}
