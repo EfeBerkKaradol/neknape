@@ -40,7 +40,12 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
       <h2 class="duo"><span class="l">Ürün</span><span class="b">özellikleri.</span></h2>
       {
         hasBody(urun.body) ? (
-          <article class="prose-nk mt-8 text-lg"><Content /></article>
+          <div class="long-text" data-long-text>
+            <article class="prose-nk mt-8 text-lg" id="urun-metni"><Content /></article>
+            <button type="button" class="long-more mt-6 hidden min-h-11 items-center gap-2 font-semibold text-brand" aria-controls="urun-metni" aria-expanded="false" data-long-more>
+              Devamını oku <Icon name="arrow" size={18} class="rotate-90" />
+            </button>
+          </div>
         ) : (
           <p class="mt-8 text-lg text-ink-soft">
             {urun.data.title}, {kategori.data.title.toLocaleLowerCase('tr')} grubumuzdaki çözümlerden biri. Ölçü, kullanım yeri ve motor seçimini keşifte yerinde netleştiriyor, montajı kendi ekibimizle yapıyoruz.
@@ -120,4 +125,36 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
     [...list.children].sort((a, b) => Number((b as HTMLElement).dataset.t) - Number((a as HTMLElement).dataset.t)).forEach((li) => list.append(li));
     list.closest<HTMLElement>('[data-sahadan-section]')!.hidden = false;
   }
+</script>
+
+<style>
+  /* Telefonda uzun ürün metni kısaltılır; metin sayfada durur (arama motorları için), düğmeyle açılır */
+  @media (max-width: 63.99rem) {
+    .long-text.is-long:not(.is-open) article {
+      max-height: 34rem;
+      overflow: hidden;
+      -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent);
+      mask-image: linear-gradient(180deg, #000 70%, transparent);
+    }
+    .long-text.is-long .long-more {
+      display: inline-flex;
+    }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-long-text]').forEach((box) => {
+    const art = box.querySelector('article')!;
+    const btn = box.querySelector<HTMLButtonElement>('[data-long-more]')!;
+    if (art.scrollHeight < 900) return; // kısa metin: olduğu gibi kalsın
+    box.classList.add('is-long');
+    btn.addEventListener('click', () => {
+      const open = box.classList.toggle('is-open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.firstChild!.textContent = open ? 'Daha az göster ' : 'Devamını oku ';
+      btn.querySelector('svg')?.classList.toggle('-rotate-90', open);
+      btn.querySelector('svg')?.classList.toggle('rotate-90', !open);
+      if (!open) box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+  });
 </script>

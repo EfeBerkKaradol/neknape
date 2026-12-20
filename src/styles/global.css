@@ -267,6 +267,7 @@ body {
 }
 /* Arama butonu: ana sayfanın ilk ekranında (orada zaten arama düğmesi var) gizli */
 .float-call.is-hidden {
+  visibility: hidden;
   opacity: 0;
   transform: scale(0.6);
   pointer-events: none;
