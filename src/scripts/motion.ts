@@ -181,7 +181,10 @@ function setupSlider() {
 }
 
 /* ---------- Kaydırmaya bağlı sahneler (tek rAF döngüsü) ---------- */
-type Scene = () => void;
+// Her sahne önce ölçer (okur), sonra yazacağı işi döndürür. Önce bütün okumalar, sonra bütün
+// yazmalar yapılır; böylece tarayıcı kare ortasında yeniden yerleşim hesaplamaz.
+// Yazma işi true dönerse sahne hâlâ hedefe süzülüyordur, bir sonraki karede yine çağrılır.
+type Scene = () => void | (() => boolean | void);
 const scenes: Scene[] = [];
 
 // Görsel kenarlardan açılarak tam genişliğe büyür
@@ -189,16 +192,18 @@ function setupExpand() {
   document.querySelectorAll<HTMLElement>('[data-expand]').forEach((el) => {
     const media = el.querySelector<HTMLElement>('[data-expand-media]');
     if (!media) return;
+    const img = media.querySelector<HTMLElement>('img');
     scenes.push(() => {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
       // bölüm ekranın altından girerken 0, ortasına gelince 1
       const p = Math.min(1, Math.max(0, (vh - r.top) / (vh * 0.9)));
+      return () => {
       const inset = (1 - p) * 9; // yüzde
       const radius = (1 - p) * 24;
       media.style.clipPath = `inset(${inset}% ${inset}% ${inset * 0.4}% ${inset}% round ${radius}px)`;
-      const img = media.querySelector<HTMLElement>('img');
       if (img) img.style.transform = `scale(${1.15 - p * 0.15})`;
+      };
     });
   });
 }
@@ -210,7 +215,9 @@ function setupParallax() {
     scenes.push(() => {
       const r = el.parentElement!.getBoundingClientRect();
       const center = r.top + r.height / 2 - window.innerHeight / 2;
-      el.style.transform = `translate3d(0, ${(-center * amount).toFixed(1)}px, 0) scale(1.12)`;
+      return () => {
+        el.style.transform = `translate3d(0, ${(-center * amount).toFixed(1)}px, 0) scale(1.12)`;
+      };
     });
   });
 }
@@ -239,8 +246,10 @@ function setupDoorReveal() {
   const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
   const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-  // Ölçüler: sahne ekranı kaplar, kapı ekranın ortasına (biraz aşağıya) oturur
+  // Ölçüler: sahne ekranı kaplar, kapı ekranın ortasına (biraz aşağıya) oturur.
+  // Bölümün sayfadaki yeri de burada bir kez ölçülür; kaydırırken yalnızca scrollY okunur.
   let pw = 0, ph = 0, sw = 0, sh = 0, tx0 = 0, ty0 = 0, cx = 0, cy = 0, zoom = 1;
+  let secTop = 0, secH = 0, distance = 1, pinTop = 72;
   const size = () => {
     pw = pin.clientWidth;
     ph = pin.clientHeight;
@@ -252,61 +261,96 @@ function setupDoorReveal() {
     ty0 = Math.min(0, Math.max(ph - sh, ph * 0.6 - cy));
     // açıklık ekranı taşana kadar yaklaş
     zoom = Math.max(pw / (ow * sw), ph / (oh * sh)) * 1.12;
+    secTop = section.getBoundingClientRect().top + window.scrollY;
+    secH = section.offsetHeight;
+    pinTop = parseFloat(getComputedStyle(pin).top) || 0;
+    distance = Math.max(1, secH - pin.offsetHeight);
     stage.style.setProperty('--stage-w', `${sw}px`);
     stage.style.setProperty('--stage-h', `${sh}px`);
     stage.style.transformOrigin = `${cx}px ${cy}px`;
+    last = '';
   };
-  size();
-  window.addEventListener('resize', size);
+  // Üstteki bölümler (görseller, hero yüksekliği) sonradan boy değiştirebilir
+  if ('ResizeObserver' in window) new ResizeObserver(() => size()).observe(document.body);
+  window.addEventListener('load', () => size());
 
-  // Floresanlar bölüm ekrana girince bir kez titreyerek yanar
+  // LED bölüm ekrana girince yanar; sahne yakındayken katmanlar GPU'da ayrı tutulur
   stage.classList.add('is-dark');
   new IntersectionObserver((entries, io) => {
     if (!entries.some((e) => e.isIntersecting)) return;
     stage.classList.replace('is-dark', 'is-lit');
     io.disconnect();
   }, { threshold: 0.25 }).observe(pin);
+  new IntersectionObserver((entries) => {
+    section.classList.toggle('is-near', entries.some((e) => e.isIntersecting));
+  }, { rootMargin: '100% 0px' }).observe(section);
+
+  // Kaydırma konumu doğrudan değil, yumuşakça takip edilir: fare tekerleğinin adımları
+  // kesik kesik değil, kayarak görünür. Süre kareden bağımsız (60 ya da 120 Hz aynı hız).
+  let cur = -1, last = '', prevT = 0;
+  let edgeOn = '';
+  let live = false;
+  size();
 
   scenes.push(() => {
-    const r = section.getBoundingClientRect();
-    const distance = section.offsetHeight - pin.offsetHeight;
-    if (r.bottom < 0 || r.top > window.innerHeight) return;
-    const p = clamp((72 - r.top) / distance);
+    const y = window.scrollY;
+    const vh = window.innerHeight;
+    if (y + vh < secTop - vh * 0.5 || y > secTop + secH + vh * 0.5) {
+      cur = -1; // uzaktayken bir dahaki girişte hedefe atlar
+      return;
+    }
+    const target = clamp((y + pinTop - secTop) / distance);
+    const now = performance.now();
+    const dt = prevT ? Math.min(64, now - prevT) : 16;
+    prevT = now;
+    if (cur < 0) cur = target;
+    else cur += (target - cur) * (1 - Math.exp(-dt / 70));
+    if (Math.abs(target - cur) < 0.0004) cur = target;
+    const p = cur;
+    const moving = cur !== target;
+    if (!moving) prevT = 0;
 
-    // 1. giriş yazısı çekilir
-    const iOut = range(p, 0.03, 0.15);
-    intro.style.opacity = String(1 - iOut);
-    intro.style.transform = `translate3d(0, ${-iOut * 40}px, 0)`;
-    shade.style.opacity = String(1 - range(p, 0.05, 0.3));
+    return () => {
+      const key = p.toFixed(5);
+      if (key === last) return moving;
+      last = key;
 
-    // 2. kanat rayında kalkar (motor yavaş kalkar, yavaş durur)
-    const d = ease(range(p, 0.08, 0.5));
-    leaf.style.transform = `translate3d(0, ${-d * 101}%, 0)`;
-    leaf.style.setProperty('--edge', d > 0.002 && d < 0.999 ? '1' : '0');
+      // 1. giriş yazısı çekilir
+      const iOut = range(p, 0.03, 0.15);
+      intro.style.opacity = String(1 - iOut);
+      intro.style.transform = `translate3d(0, ${-iOut * 40}px, 0)`;
+      shade.style.opacity = String(1 - range(p, 0.05, 0.3));
 
-    // 3. içerideki lamba yanar
-    const light = easeOut(range(p, 0.1, 0.42));
-    glow.style.opacity = String(light);
+      // 2. kanat rayında kalkar (motor yavaş kalkar, yavaş durur)
+      const d = ease(range(p, 0.08, 0.5));
+      leaf.style.transform = `translate3d(0, ${-d * 101}%, 0)`;
+      const e = d > 0.002 && d < 0.999 ? '1' : '0';
+      if (e !== edgeOn) leaf.style.setProperty('--edge', (edgeOn = e));
 
-    // 4. kamera açıklıktan içeri girer
-    const z = ease(range(p, 0.42, 0.76));
-    const s = mix(1, zoom, z);
-    const tx = mix(tx0, pw / 2 - cx, z);
-    const ty = mix(ty0, ph / 2 - cy, z);
-    stage.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${s})`;
-    dim.style.opacity = String(range(p, 0.7, 0.98) * 0.9);
+      // 3. içerideki lamba yanar
+      glow.style.opacity = String(easeOut(range(p, 0.1, 0.42)));
 
-    // 5. söz belirir
-    lines.forEach((el, i) => {
-      const t = easeOut(range(p, 0.6 + i * 0.07, 0.72 + i * 0.07));
-      el.style.opacity = String(t);
-      el.style.transform = `translate3d(0, ${(1 - t) * 36}px, 0)`;
-      el.style.filter = t < 1 ? `blur(${(1 - t) * 8}px)` : '';
-    });
-    const st = easeOut(range(p, 0.8, 0.9));
-    sub.style.opacity = String(st);
-    sub.style.transform = `translate3d(0, ${(1 - st) * 20}px, 0)`;
-    promise.classList.toggle('is-live', st > 0.5);
+      // 4. kamera açıklıktan içeri girer
+      const z = ease(range(p, 0.42, 0.76));
+      const s = mix(1, zoom, z);
+      const tx = mix(tx0, pw / 2 - cx, z);
+      const ty = mix(ty0, ph / 2 - cy, z);
+      stage.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${s.toFixed(4)})`;
+      dim.style.opacity = String(range(p, 0.7, 0.98) * 0.9);
+
+      // 5. söz belirir (yalnızca opaklık ve kayma)
+      lines.forEach((el, i) => {
+        const t = easeOut(range(p, 0.6 + i * 0.07, 0.72 + i * 0.07));
+        el.style.opacity = String(t);
+        el.style.transform = `translate3d(0, ${((1 - t) * 36).toFixed(2)}px, 0)`;
+      });
+      const st = easeOut(range(p, 0.8, 0.9));
+      sub.style.opacity = String(st);
+      sub.style.transform = `translate3d(0, ${((1 - st) * 20).toFixed(2)}px, 0)`;
+      const l = st > 0.5;
+      if (l !== live) promise.classList.toggle('is-live', (live = l));
+      return moving;
+    };
   });
 }
 
@@ -314,8 +358,11 @@ function runScenes() {
   if (reduce || !scenes.length) return;
   let ticking = false;
   const tick = () => {
-    scenes.forEach((s) => s());
-    ticking = false;
+    const writes = scenes.map((s) => s()); // önce bütün okumalar
+    let again = false;
+    for (const w of writes) if (w && w()) again = true; // sonra bütün yazmalar
+    if (again) requestAnimationFrame(tick);
+    else ticking = false;
   };
   const onScroll = () => {
     if (!ticking) {
@@ -325,6 +372,7 @@ function runScenes() {
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onScroll);
+  ticking = true;
   tick();
 }
 
