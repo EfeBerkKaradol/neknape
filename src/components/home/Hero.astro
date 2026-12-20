@@ -10,8 +10,8 @@ import Icon from '../Icon.astro';
       heroSlides.map((s, i) => (
         <div class="hero-slide absolute inset-0" data-slide aria-roledescription="slide" aria-label={`${i + 1} / ${heroSlides.length}`} aria-hidden={i === 0 ? 'false' : 'true'} class:list={[i === 0 && 'is-active']}>
           <picture>
-          {/* Telefonda dikey kırpılmış görsel: yatay görsel büyütülüp bulanıklaşmasın */}
-          <source media="(max-width: 40rem)" srcset={`${s.image}-dikey.webp`} width="720" height="1080" />
+          {/* Telefonda kare kırpılmış görsel, kapı tam görünsün diye yazının altında ayrı durur */}
+          <source media="(max-width: 40rem)" srcset={`${s.image}-kare.webp`} width="1080" height="1080" />
           <img
             src={`${s.image}.webp`}
             srcset={`${s.image}-960.webp 960w, ${s.image}.webp 1920w`}
@@ -105,6 +105,46 @@ import Icon from '../Icon.astro';
   }
   .is-active .hero-img {
     transform: scale(1);
+  }
+  /* Telefon: yazı ve düğmeler üstte koyu alanda, fotoğraf altta; kapının üstüne yazı binmez */
+  @media (max-width: 40rem) {
+    .hero-img {
+      top: auto;
+      height: calc(100% - 19.5rem);
+      min-height: 13rem;
+      object-position: 50% 62%;
+      transform-origin: 50% 100%;
+    }
+    .hero-scrim {
+      background: linear-gradient(180deg, #0a0b0d 0%, #0a0b0d calc(100% - 19.5rem), rgba(10, 11, 13, 0) calc(100% - 17.5rem));
+    }
+    .is-top .hero-text,
+    .hero-text {
+      display: none;
+    }
+  }
+  /* Kısa telefon ekranı (ör. 360x640): yazı alanı sıkışır, arama bağlantısı gizlenir
+     (sağ alttaki arama butonu zaten var), fotoğrafa yer kalır */
+  @media (max-width: 40rem) and (max-height: 760px) {
+    .hero-inner {
+      padding-top: 6.75rem;
+    }
+    .hero-copy p.duo-xl {
+      font-size: 1.8rem;
+    }
+    .hero-cta {
+      margin-top: 1.25rem;
+    }
+    .hero-cta > a + a {
+      display: none;
+    }
+    .hero-img {
+      height: calc(100% - 15.25rem);
+      min-height: 8rem;
+    }
+    .hero-scrim {
+      background: linear-gradient(180deg, #0a0b0d 0%, #0a0b0d calc(100% - 15.25rem), rgba(10, 11, 13, 0) calc(100% - 13.5rem));
+    }
   }
   .hero-copy .duo > span {
     overflow: hidden;
