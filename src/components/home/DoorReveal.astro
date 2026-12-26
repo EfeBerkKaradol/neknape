@@ -45,9 +45,11 @@ const ledY = 0.2985;
           <img src={photo.leaf} srcset={photo.leafSrcset} sizes="(max-width: 900px) 1030px, 86vw" alt="" class="h-full w-full" decoding="async" />
           <!-- Lento ve kasa gölgeleri kanadın üstünde ama yerinde sabit: kanat kalkarken bu katman ters yönde
                kaydırılır, böylece gölge yalnızca kanadın hâlâ durduğu yere düşer, açılan boşluğa düşmez -->
-          <div class="door-leaf-shade" data-door-shade-fixed>
-            <span class="absolute inset-0" style={`background:${lintelShadow}`}></span>
-            <img src="/img/tanitim/kapi-kasa-golge.webp" alt="" class="door-jamb-shadow" decoding="async" />
+          <div class="absolute inset-0 overflow-hidden">
+            <div class="door-leaf-shade" data-door-shade-fixed>
+              <span class="absolute inset-0" style={`background:${lintelShadow}`}></span>
+              <img src="/img/tanitim/kapi-kasa-golge.webp" alt="" class="door-jamb-shadow" decoding="async" />
+            </div>
           </div>
           <span class="door-leaf-edge"></span>
         </div>
