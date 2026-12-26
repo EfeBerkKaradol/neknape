@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Duo from '@/components/Duo.astro';
 import Icon from '@/components/Icon.astro';
-import { site } from '@/data/site';
+import { site, whatsappHref } from '@/data/site';
 
 const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
 const address = `${site.address.street}, ${site.address.district} / ${site.address.city}`;
@@ -14,6 +14,7 @@ const mail = `mailto:${site.email}?subject=${encodeURIComponent('Keşif / teklif
 
 const channels = [
   { icon: 'phone', label: 'Telefon', value: site.phone, note: 'Keşif ve teklif için doğrudan arayın.', href: site.phoneHref },
+  { icon: 'whatsapp', label: 'WhatsApp', value: 'Mesaj gönderin', note: 'Fotoğraf ve ölçüleri buradan da iletebilirsiniz.', href: whatsappHref, external: true },
   { icon: 'mail', label: 'E-posta', value: site.email, note: 'Ölçü, fotoğraf ve projeleri buraya gönderebilirsiniz.', href: mail },
   { icon: 'pin', label: 'Adres', value: address, note: 'Haritada yol tarifi alın', href: mapLink, external: true },
   { icon: 'instagram', label: 'Instagram', value: '@neknape_otomatik_kapi', note: 'Sahadan son montajlar', href: site.social.instagram, external: true },
@@ -39,6 +40,7 @@ const channels = [
       </p>
       <div class="mt-10 flex flex-wrap items-center gap-6" data-reveal style="--i:1">
         <a href={site.phoneHref} class="btn"><Icon name="phone" size={18} /> {site.phone}</a>
+        <a href={whatsappHref} target="_blank" rel="noopener" class="btn !bg-[#1fa855] hover:!bg-[#178a45]"><Icon name="whatsapp" size={18} /> WhatsApp</a>
         <a href="#kesif-formu" class="group inline-flex items-center gap-2 font-semibold">Formu doldurun <Icon name="arrow" size={18} class="rotate-90 text-brand transition-transform group-hover:translate-y-0.5" /></a>
       </div>
     </div>
@@ -79,9 +81,11 @@ const channels = [
         <h2 class="text-2xl font-semibold tracking-tight lg:text-3xl">Keşif / teklif talebi</h2>
         <p class="mt-2 text-ink-soft">Birkaç bilgi yeterli; gerisini keşifte birlikte netleştiririz.</p>
 
-        <!-- TODO: Form servisi seçilince (ör. sunucu tarafı e-posta) action buraya bağlanacak.
-             Şimdilik gönderince ziyaretçinin e-posta uygulaması, alanlar doldurulmuş olarak açılır. -->
-        <form class="contact-form mt-8 grid gap-5 sm:grid-cols-2" data-contact-form data-to={site.email} novalidate>
+        <!-- site.formKey doluysa form Web3Forms ile doğrudan firmanın e-postasına gider;
+             boşsa ziyaretçinin e-posta uygulaması alanlar doldurulmuş olarak açılır. -->
+        <form class="contact-form mt-8 grid gap-5 sm:grid-cols-2" data-contact-form data-to={site.email} data-key={site.formKey || undefined} novalidate>
+          <!-- spam botları için gizli alan; insanlar görmez -->
+          <input type="checkbox" name="botcheck" class="hidden" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <label class="field">
             <span>Ad soyad <b aria-hidden="true">*</b></span>
             <input name="ad" type="text" autocomplete="name" required />
@@ -114,9 +118,10 @@ const channels = [
             <span>Bilgilerimin keşif ve teklif için işlenmesini kabul ediyorum (KVKK). <b aria-hidden="true" class="text-brand">*</b></span>
           </label>
           <p class="text-[15px] font-medium text-brand sm:col-span-2" data-form-error role="alert" hidden></p>
+          <p class="bg-white p-5 text-[15px] font-medium sm:col-span-2" data-form-ok role="status" hidden></p>
           <div class="flex flex-wrap items-center gap-x-6 gap-y-3 sm:col-span-2">
-            <button type="submit" class="btn">Talebi gönder <Icon name="arrow" size={18} /></button>
-            <span class="text-sm text-ink-soft">Gönderince e-posta uygulamanız hazır mesajla açılır.</span>
+            <button type="submit" class="btn disabled:opacity-60" data-form-submit>Talebi gönder <Icon name="arrow" size={18} /></button>
+            <span class="text-sm text-ink-soft">{site.formKey ? 'Talebiniz doğrudan bize ulaşır, aynı gün dönüş yaparız.' : 'Gönderince e-posta uygulamanız hazır mesajla açılır.'}</span>
           </div>
         </form>
       </div>
@@ -193,12 +198,15 @@ const channels = [
 </style>
 
 <script>
-  // Form servisi gelene kadar: alanları doğrula, dolu bir e-posta taslağı aç.
+  // Form: alanları doğrula. Anahtar varsa Web3Forms'a gönder (firmanın e-postasına düşer),
+  // yoksa ya da gönderim başarısız olursa dolu bir e-posta taslağı aç.
   const form = document.querySelector<HTMLFormElement>('[data-contact-form]');
   const error = document.querySelector<HTMLElement>('[data-form-error]');
-  form?.addEventListener('submit', (e) => {
+  const ok = document.querySelector<HTMLElement>('[data-form-ok]');
+  const submit = document.querySelector<HTMLButtonElement>('[data-form-submit]');
+  form?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const fields = [...form.querySelectorAll<HTMLInputElement>('input, select, textarea')];
+    const fields = [...form.querySelectorAll<HTMLInputElement>('input:not([name=botcheck]), select, textarea')];
     fields.forEach((f) => f.removeAttribute('aria-invalid'));
     const bad = fields.filter((f) => !f.checkValidity());
     if (bad.length) {
@@ -216,19 +224,49 @@ const channels = [
     const d = new FormData(form);
     const v = (k: string) => String(d.get(k) ?? '').trim();
     const subject = `Keşif talebi: ${v('ad')}${v('urun') ? ` – ${v('urun')}` : ''}`;
-    const body = [
-      `Ad soyad: ${v('ad')}`,
-      `Telefon: ${v('telefon')}`,
-      v('eposta') ? `E-posta: ${v('eposta')}` : null,
-      v('ilce') ? `İlçe / şehir: ${v('ilce')}` : null,
-      `Ürün: ${v('urun') || 'Belirtilmedi'}`,
-      '',
-      v('mesaj'),
-      '',
-      'KVKK onayı verildi.',
-    ]
-      .filter((l) => l !== null)
-      .join('\n');
-    window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const lines: [string, string][] = [
+      ['Ad soyad', v('ad')],
+      ['Telefon', v('telefon')],
+      ['E-posta', v('eposta')],
+      ['İlçe / şehir', v('ilce')],
+      ['Ürün', v('urun') || 'Belirtilmedi'],
+      ['Mesaj', v('mesaj')],
+      ['KVKK', 'Onay verildi'],
+    ];
+    const mailto = () => {
+      const body = lines.filter(([, x]) => x).map(([k, x]) => `${k}: ${x}`).join('\n');
+      window.location.href = `mailto:${form.dataset.to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+    const key = form.dataset.key;
+    if (!key) return mailto();
+    if (d.get('botcheck')) return; // bot
+
+    submit?.setAttribute('disabled', '');
+    try {
+      const payload: Record<string, string> = { access_key: key, subject, from_name: 'Neknape web sitesi' };
+      for (const [k, x] of lines) if (x) payload[k] = x;
+      if (v('eposta')) payload.replyto = v('eposta');
+      const res = await fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.success) throw new Error(json.message || res.statusText);
+      form.reset();
+      if (ok) {
+        ok.hidden = false;
+        ok.textContent = `Teşekkürler ${v('ad').split(' ')[0]}, talebiniz bize ulaştı. En kısa sürede ${v('telefon')} numarasından arayacağız.`;
+        ok.focus?.();
+      }
+    } catch {
+      if (error) {
+        error.hidden = false;
+        error.textContent = 'Talep gönderilemedi. Bizi arayabilir ya da e-posta ile yazabilirsiniz; e-posta uygulamanızı açıyoruz.';
+      }
+      mailto();
+    } finally {
+      submit?.removeAttribute('disabled');
+    }
   });
 </script>

@@ -1,6 +1,6 @@
 ---
 import { getCollection } from 'astro:content';
-import { nav, site } from '@/data/site';
+import { nav, site, whatsappHref } from "@/data/site";
 import Icon from './Icon.astro';
 
 const kategoriler = (await getCollection('kategoriler')).sort((a, b) => a.data.order - b.data.order);
@@ -16,6 +16,7 @@ const year = new Date().getFullYear();
       </p>
       <ul class="mt-8 space-y-3 text-base">
         <li><a href={site.phoneHref} class="flex items-center gap-3 font-semibold text-white hover:text-brand"><Icon name="phone" size={18} class="text-brand" />{site.phone}</a></li>
+        <li><a href={whatsappHref} target="_blank" rel="noopener" class="flex items-center gap-3 hover:text-white"><Icon name="whatsapp" size={18} class="text-[#25d366]" />WhatsApp'tan yazın</a></li>
         <li><a href={`mailto:${site.email}`} class="flex items-center gap-3 hover:text-white"><Icon name="mail" size={18} class="text-brand" />{site.email}</a></li>
         <li class="flex items-start gap-3"><Icon name="pin" size={18} class="mt-0.5 shrink-0 text-brand" /><span>{site.address.street}<br />{site.address.district} / {site.address.city}</span></li>
       </ul>
@@ -47,12 +48,23 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
+<!-- Yüzen iletişim düğmeleri: WhatsApp ve arama -->
+<div class="float-call fixed right-4 bottom-4 z-40 flex items-center gap-3 sm:right-5 sm:bottom-5" data-float-call>
+  <a
+    href={whatsappHref}
+    target="_blank"
+    rel="noopener"
+    class="grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105 sm:h-14 sm:w-14"
+    aria-label="WhatsApp'tan yazın (yeni sekmede açılır)"
+  >
+    <Icon name="whatsapp" size={26} stroke={1.8} />
+  </a>
 <a
   href={site.phoneHref}
-  class="float-call fixed right-4 bottom-4 z-40 grid h-12 w-12 place-items-center rounded-full bg-brand text-white shadow-lg transition duration-300 hover:scale-105 sm:right-5 sm:bottom-5 sm:h-14 sm:w-14"
+  class="relative grid h-12 w-12 place-items-center rounded-full bg-brand text-white shadow-lg transition duration-300 hover:scale-105 sm:h-14 sm:w-14"
   aria-label={`Hemen arayın: ${site.phone}`}
-  data-float-call
 >
   <span class="absolute inset-0 animate-ping rounded-full bg-brand/40 motion-reduce:hidden"></span>
   <Icon name="phone" size={22} class="relative" />
 </a>
+</div>
