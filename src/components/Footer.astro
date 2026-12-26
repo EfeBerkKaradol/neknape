@@ -54,17 +54,16 @@ const year = new Date().getFullYear();
     href={whatsappHref}
     target="_blank"
     rel="noopener"
-    class="grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105 sm:h-14 sm:w-14"
+    class="fab-glow fab-green relative grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-white shadow-lg transition-transform hover:scale-105 sm:h-14 sm:w-14"
     aria-label="WhatsApp'tan yazın (yeni sekmede açılır)"
   >
-    <Icon name="whatsapp" size={26} stroke={1.8} />
+    <Icon name="whatsapp" size={26} stroke={1.8} class="relative" />
   </a>
 <a
   href={site.phoneHref}
-  class="relative grid h-12 w-12 place-items-center rounded-full bg-brand text-white shadow-lg transition duration-300 hover:scale-105 sm:h-14 sm:w-14"
+  class="fab-glow fab-red relative grid h-12 w-12 place-items-center rounded-full bg-brand text-white shadow-lg transition duration-300 hover:scale-105 sm:h-14 sm:w-14"
   aria-label={`Hemen arayın: ${site.phone}`}
 >
-  <span class="absolute inset-0 animate-ping rounded-full bg-brand/40 motion-reduce:hidden"></span>
   <Icon name="phone" size={22} class="relative" />
 </a>
 </div>

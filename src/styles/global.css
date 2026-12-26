@@ -272,3 +272,35 @@ body {
   transform: scale(0.6);
   pointer-events: none;
 }
+
+/* Yüzen düğmeler sırayla yanar: önce kırmızı (arama), sonra yeşil (WhatsApp) */
+.fab-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.fab-red::before {
+  background: var(--color-brand);
+  box-shadow: 0 0 22px 6px rgba(143, 25, 35, 0.65);
+}
+.fab-green::before {
+  background: #25d366;
+  box-shadow: 0 0 22px 6px rgba(37, 211, 102, 0.65);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fab-red::before {
+    animation: fab-glow 3.2s ease-out infinite;
+  }
+  .fab-green::before {
+    animation: fab-glow 3.2s ease-out 1.6s infinite;
+  }
+}
+@keyframes fab-glow {
+  0% { opacity: 0; transform: scale(1); }
+  8% { opacity: 1; transform: scale(1); }
+  45% { opacity: 0; transform: scale(1.55); }
+  100% { opacity: 0; transform: scale(1.55); }
+}
