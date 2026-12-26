@@ -11,11 +11,11 @@ export const site = {
   phoneHref: 'tel:+903123945353',
   email: 'bilgi@neknape.com.tr',
   // WhatsApp Business numarası: ülke koduyla, boşluksuz (ör. 905xxxxxxxxx). Değiştirmek için yalnızca burayı düzenleyin.
-  // GEÇİCİ: firmanın sabit hattı yazıldı; işletme hesabının numarası netleşince güncellenecek.
-  whatsapp: '903123945353',
+  // Şimdilik bu numaraya yönlenir (kullanıcının 2026-12-26 tarihli isteği).
+  whatsapp: '905532049375',
   whatsappText: 'Merhaba, web sitenizden yazıyorum. Kapı sistemleri hakkında bilgi almak istiyorum.',
-  // İletişim formu Web3Forms ile doğrudan e-postaya gider. Anahtar web3forms.com'da, mesajların gideceği
-  // e-posta adresi girilerek ücretsiz alınır; herkese açık olması sorun değildir. Boşsa form e-posta uygulamasını açar.
+  // İletişim formu Web3Forms ile doğrudan e-postaya gider (bilgi@neknape.com.tr). Anahtar web3forms.com'da bu
+  // adres girilerek ücretsiz alınır; herkese açık olması sorun değildir. Boşsa form e-posta uygulamasını açar.
   formKey: '',
   address: {
     street: 'Serhat Mah. 1123. Cad. No: 3/S',
