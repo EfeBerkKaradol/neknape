@@ -5,7 +5,7 @@
 import Icon from '../Icon.astro';
 
 const photo = {
-  // Gün batımı ışığı görsellere işlendi (kapi-aksam*): her karede ayrıca harmanlama yapılmaz
+  // Gün batımı ışığı görsellere işlendi (kapi-aksam*): ışık sıcak, gölgeler serin; kanadın kendi bej rengi korunur
   src: '/img/tanitim/kapi-aksam.webp',
   srcset: '/img/tanitim/kapi-aksam-1200.webp 1200w, /img/tanitim/kapi-aksam.webp 1920w',
   leaf: '/img/tanitim/kapi-kanat-aksam.webp',
@@ -19,6 +19,10 @@ const photo = {
 // gölge burada sabit durur, kanat altından kayıp geçer. Satır satır fotoğraftan ölçüldü.
 const lintelShadow =
   'linear-gradient(180deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.85) 3.3%,rgba(0,0,0,.79) 4.6%,rgba(0,0,0,.76) 6.6%,rgba(0,0,0,.71) 8%,rgba(0,0,0,.69) 10%,rgba(0,0,0,.68) 13.3%,rgba(0,0,0,.66) 16.6%,rgba(0,0,0,.65) 20.5%,rgba(0,0,0,.63) 23.2%,rgba(0,0,0,.54) 23.9%,rgba(0,0,0,.2) 24.5%,rgba(0,0,0,.04) 25.4%,rgba(0,0,0,0) 26.5%)';
+// Sol kasanın kanada düşen gölgesi: o da kanat dokusundan silindi, burada sabit durur.
+// Fotoğrafta ~45 px (kanadın %2,7'si); gölge gökyüzü ışığı aldığı için hafif serin.
+const jambShadow =
+  'linear-gradient(90deg,rgba(16,22,36,.74) 0%,rgba(16,22,36,.72) 2.3%,rgba(16,22,36,.35) 2.75%,rgba(16,22,36,0) 3.2%)';
 const { x, y, w, h } = photo.opening;
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 const box = `left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)}`;
@@ -44,6 +48,7 @@ const ledY = 0.2985;
           <span class="door-leaf-edge"></span>
         </div>
         <span class="absolute inset-0" style={`background:${lintelShadow}`}></span>
+        <span class="absolute inset-0" style={`background:${jambShadow}`}></span>
       </div>
 
       <!-- 4. Lineer LED: lentonun altında boydan boya ince profil, ışık aşağı, kanadın üstüne -->
