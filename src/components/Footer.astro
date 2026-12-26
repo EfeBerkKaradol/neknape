@@ -39,7 +39,12 @@ const year = new Date().getFullYear();
   </div>
   <div class="bg-black/30">
     <div class="wrap flex flex-col gap-2 py-5 text-[13px] sm:flex-row sm:justify-between">
-      <p>© {year} {site.name}. Tüm hakları saklıdır.</p>
+      <p class="flex flex-wrap items-center gap-x-5 gap-y-1">
+        <span>© {year} {site.name}. Tüm hakları saklıdır.</span>
+        <a href="/kvkk-aydinlatma-metni" class="hover:text-white">KVKK Aydınlatma Metni</a>
+        <a href="/cerez-politikasi" class="hover:text-white">Çerez Politikası</a>
+        <button type="button" class="hover:text-white" data-cookie-settings>Çerez ayarları</button>
+      </p>
       <p class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <span>Ankara · Türkiye geneli montaj ve servis</span>
         <a href="/admin" rel="nofollow" class="inline-flex min-h-11 items-center gap-1.5 border sm:min-h-9 border-white/20 px-3 font-semibold text-white transition-colors hover:border-brand hover:bg-brand">Yönetim paneli</a>
@@ -47,6 +52,19 @@ const year = new Date().getFullYear();
     </div>
   </div>
 </footer>
+
+<!-- Çerez bildirimi: seçim yapılana kadar görünür; harita ve Instagram onaydan sonra yüklenir -->
+<div class="cookie-bar fixed inset-x-0 bottom-0 z-50 bg-night p-5 text-white shadow-2xl sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-md sm:p-6" role="dialog" aria-label="Çerez tercihi" hidden data-cookie-bar>
+  <p class="font-semibold">Çerez tercihiniz</p>
+  <p class="mt-2 text-[15px] leading-relaxed text-white/75">
+    Sitemiz kendi çerezini kullanmaz. Harita ve Instagram gönderileri Google ve Instagram'dan yüklenir; bu servisler çerez kullanabilir.
+    Kabul ederseniz bu içerikler otomatik açılır. Ayrıntılar <a href="/cerez-politikasi" class="font-semibold text-white underline underline-offset-2">Çerez Politikası</a>'nda.
+  </p>
+  <div class="mt-5 flex gap-3">
+    <button type="button" class="btn flex-1 justify-center" data-cookie-accept>Kabul et</button>
+    <button type="button" class="inline-flex h-12 flex-1 items-center justify-center border border-white/30 px-5 font-semibold transition-colors hover:border-white" data-cookie-reject>Reddet</button>
+  </div>
+</div>
 
 <!-- Yüzen iletişim düğmeleri: WhatsApp ve arama -->
 <div class="float-call fixed right-4 bottom-4 z-40 flex items-center gap-3 sm:right-5 sm:bottom-5" data-float-call>

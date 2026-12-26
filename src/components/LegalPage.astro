@@ -1,0 +1,68 @@
+---
+// KVKK ve çerez sayfaları için ortak düzen: başlık, güncelleme tarihi ve okunur bir metin sütunu.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PageHero from '@/components/PageHero.astro';
+
+interface Props {
+  title: string;
+  lead: string;
+  href: string;
+  updated: string;
+}
+const { title, lead, href, updated } = Astro.props;
+---
+
+<BaseLayout title={title} description={lead}>
+  <PageHero title={title} lead={lead} crumbs={[{ href, label: title }]} />
+  <section class="wrap py-20 lg:py-28">
+    <article class="legal max-w-3xl text-lg leading-relaxed">
+      <p class="text-base text-ink-soft">Son güncelleme: {updated}</p>
+      <slot />
+    </article>
+  </section>
+</BaseLayout>
+
+<style is:global>
+  .legal h2 {
+    margin-top: 3rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .legal p,
+  .legal ul,
+  .legal table {
+    margin-top: 1rem;
+  }
+  .legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .legal li + li {
+    margin-top: 0.4rem;
+  }
+  .legal a {
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .legal a:hover {
+    color: var(--color-brand);
+  }
+  .legal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+  }
+  .legal th,
+  .legal td {
+    padding: 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid rgb(0 0 0 / 0.08);
+  }
+  .legal th {
+    background: var(--color-mist);
+    font-weight: 600;
+  }
+</style>

@@ -114,7 +114,7 @@ const channels = [
           </label>
           <label class="flex items-start gap-3 text-[15px] text-ink-soft sm:col-span-2">
             <input name="kvkk" type="checkbox" required class="mt-1 h-4 w-4 shrink-0 accent-[var(--color-brand)]" />
-            <span>Bilgilerimin keşif ve teklif için işlenmesini kabul ediyorum (KVKK). <b aria-hidden="true" class="text-brand">*</b></span>
+            <span>Bilgilerimin keşif ve teklif için işlenmesini kabul ediyorum. <a href="/kvkk-aydinlatma-metni" target="_blank" class="font-semibold underline underline-offset-2 hover:text-brand">KVKK Aydınlatma Metni</a> <b aria-hidden="true" class="text-brand">*</b></span>
           </label>
           <p class="text-[15px] font-medium text-brand sm:col-span-2" data-form-error role="alert" hidden></p>
           <p class="bg-white p-5 text-[15px] font-medium sm:col-span-2" data-form-ok role="status" hidden></p>
@@ -130,13 +130,20 @@ const channels = [
   <!-- Harita -->
   <section class="relative bg-night">
     <div class="relative h-[420px] w-full overflow-hidden lg:h-[520px]">
+      <div class="absolute inset-0" data-consent>
       <iframe
-        src={mapEmbed}
+        data-consent-src={mapEmbed}
         title={`Neknape konumu: ${address}`}
         loading="lazy"
         referrerpolicy="no-referrer-when-downgrade"
         class="absolute inset-0 h-full w-full border-0 grayscale-[.85] contrast-[1.05]"
       ></iframe>
+        <div class="absolute inset-0 flex flex-col items-center justify-start gap-4 bg-[#1d1f23] p-6 pt-14 lg:justify-center lg:pt-6 text-center text-white lg:items-start lg:pl-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]" data-consent-ph>
+          <Icon name="pin" size={30} class="text-brand" />
+          <p class="max-w-xs text-white/70 lg:text-left">Harita Google Haritalar'dan yüklenir. Google çerez kullanabilir.</p>
+          <button type="button" class="btn" data-consent-load>Haritayı göster</button>
+        </div>
+      </div>
       <div class="wrap pointer-events-none absolute inset-x-0 bottom-0 pb-6 lg:bottom-auto lg:top-10 lg:flex lg:justify-end lg:pb-0">
         <div class="pointer-events-auto max-w-sm bg-night p-7 text-white shadow-2xl" data-reveal>
           <p class="text-sm text-white/60">Merkez ofis</p>

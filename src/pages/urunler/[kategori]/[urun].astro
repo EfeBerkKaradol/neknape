@@ -111,6 +111,7 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
 
 <script>
   import { pending, postCardHtml } from '@/lib/demo-store';
+  import { scan } from '@/scripts/consent';
   // Panelde eklenip henüz yayına girmemiş gönderiler (yayına girenler data-id ile ayıklanır)
   const list = document.querySelector<HTMLElement>('[data-sahadan-list]');
   const built = list ? [...list.querySelectorAll<HTMLElement>('[data-id]')].map((li) => li.dataset.id!) : [];
@@ -123,6 +124,7 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
       list.append(li);
     }
     [...list.children].sort((a, b) => Number((b as HTMLElement).dataset.t) - Number((a as HTMLElement).dataset.t)).forEach((li) => list.append(li));
+    scan(list);
     list.closest<HTMLElement>('[data-sahadan-section]')!.hidden = false;
   }
 </script>

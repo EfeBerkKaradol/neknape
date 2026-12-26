@@ -22,7 +22,15 @@ const embed = instagramEmbed(baglanti);
         <span class="ig-badge"><Icon name="instagram" size={18} class="text-white" /></span>
       </a>
     ) : embed ? (
-      <iframe src={embed} title={aciklama || 'Instagram gönderisi'} loading="lazy" class="ig-frame w-full" scrolling="no" allowtransparency="true" />
+      <div class="relative" data-consent>
+        <iframe data-consent-src={embed} title={aciklama || 'Instagram gönderisi'} loading="lazy" class="ig-frame w-full" scrolling="no" allowtransparency="true" />
+        <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-mist p-6 text-center" data-consent-ph>
+          <Icon name="instagram" size={28} class="text-brand" />
+          <p class="max-w-[16rem] text-sm text-ink-soft">Bu gönderi Instagram'dan yüklenir. Instagram çerez kullanabilir.</p>
+          <button type="button" class="btn" data-consent-load>Gönderiyi göster</button>
+          <a href={baglanti} target="_blank" rel="noopener" class="text-sm font-semibold hover:text-brand">Instagram'da aç</a>
+        </div>
+      </div>
     ) : (
       <a href={baglanti} target="_blank" rel="noopener" class="grid aspect-square place-items-center bg-mist font-semibold">Gönderiyi Instagram'da açın</a>
     )

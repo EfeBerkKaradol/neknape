@@ -125,7 +125,11 @@ export function postCardHtml(p: DemoPost, urun?: { title: string; href: string }
   const media = p.gorsel
     ? `<a href="${esc(p.baglanti)}" target="_blank" rel="noopener" class="ig-img group relative block overflow-hidden" aria-label="Gönderiyi Instagram'da açın"><img src="${esc(p.gorsel)}" alt="${esc(p.aciklama || 'Instagram gönderisi görseli')}" loading="lazy" class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /><span class="ig-badge">${IGW}</span></a>`
     : embed
-    ? `<iframe src="${esc(embed)}" title="${esc(p.aciklama || 'Instagram gönderisi')}" loading="lazy" class="ig-frame w-full" scrolling="no"></iframe>`
+    ? `<div class="relative" data-consent><iframe data-consent-src="${esc(embed)}" title="${esc(p.aciklama || 'Instagram gönderisi')}" loading="lazy" class="ig-frame w-full" scrolling="no"></iframe>
+      <div class="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-mist p-6 text-center" data-consent-ph>${IG.replace(/14/g, '28')}
+      <p class="max-w-[16rem] text-sm text-ink-soft">Bu gönderi Instagram'dan yüklenir. Instagram çerez kullanabilir.</p>
+      <button type="button" class="btn" data-consent-load>Gönderiyi göster</button>
+      <a href="${esc(p.baglanti)}" target="_blank" rel="noopener" class="text-sm font-semibold hover:text-brand">Instagram'da aç</a></div></div>`
     : `<a href="${esc(p.baglanti)}" target="_blank" rel="noopener" class="grid aspect-square place-items-center bg-mist font-semibold">Gönderiyi Instagram'da açın</a>`;
   const right = urun
     ? `<a href="${esc(urun.href)}" class="inline-flex items-center gap-1.5 font-semibold text-ink hover:text-brand">${esc(urun.title)} ${ARROW}</a>`

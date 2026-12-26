@@ -304,3 +304,10 @@ body {
   45% { opacity: 0; transform: scale(1.55); }
   100% { opacity: 0; transform: scale(1.55); }
 }
+
+/* Çerez bildirimi açıkken telefonda yüzen düğmeler bildirimin üstüne binmesin */
+@media (max-width: 39.99rem) {
+  .has-cookie-bar .float-call {
+    visibility: hidden;
+  }
+}

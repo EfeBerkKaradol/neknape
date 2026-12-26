@@ -1,0 +1,41 @@
+---
+import LegalPage from '@/components/LegalPage.astro';
+import { site } from '@/data/site';
+---
+
+<LegalPage
+  title="Çerez Politikası"
+  lead="Sitemizin hangi çerezleri kullandığını ve tercihinizi nasıl değiştirebileceğinizi açıklıyoruz."
+  href="/cerez-politikasi"
+  updated="26 Aralık 2026"
+>
+  <h2>Çerez nedir?</h2>
+  <p>Çerezler, ziyaret ettiğiniz sitelerin tarayıcınıza kaydettiği küçük metin dosyalarıdır.</p>
+
+  <h2>Kendi çerezlerimiz</h2>
+  <p>
+    {site.shortName} web sitesi kendi çerezini kullanmaz; ziyaretçi takibi, reklam veya analiz aracı yoktur. Çerez tercihinizi hatırlamak için tarayıcınızda yalnızca
+    "nk-cerez-v1" adlı küçük bir kayıt tutulur. Bu kayıt zorunludur ve yalnızca seçiminizi saklar.
+  </p>
+
+  <h2>Üçüncü taraf içerikler</h2>
+  <p>Aşağıdaki içerikler başka şirketlerin sunucularından yüklenir. Bu şirketler kendi çerezlerini kullanabilir. Bu içerikler yalnızca onay verdiğinizde yüklenir.</p>
+  <table>
+    <thead>
+      <tr><th scope="col">İçerik</th><th scope="col">Sağlayıcı</th><th scope="col">Nerede</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Konum haritası</td><td>Google (<a href="https://policies.google.com/technologies/cookies?hl=tr" target="_blank" rel="noopener">çerez bilgisi</a>)</td><td>İletişim sayfası</td></tr>
+      <tr><td>Instagram gönderileri</td><td>Meta / Instagram (<a href="https://privacycenter.instagram.com/policies/cookies/" target="_blank" rel="noopener">çerez bilgisi</a>)</td><td>Ürün sayfaları ve Sahadan Haberler</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Tercihinizi nasıl değiştirirsiniz?</h2>
+  <p>
+    Sayfanın en altındaki "Çerez ayarları" bağlantısından tercihinizi istediğiniz zaman değiştirebilirsiniz. Reddettiğinizde de harita veya gönderi kutusundaki "Göster"
+    düğmesiyle tek bir içeriği açabilirsiniz. Tarayıcınızın ayarlarından çerezleri silebilir veya engelleyebilirsiniz.
+  </p>
+  <p><button type="button" class="btn mt-2" data-cookie-settings>Çerez ayarlarını aç</button></p>
+
+  <p>Sorularınız için <a href={`mailto:${site.email}`}>{site.email}</a> adresine yazabilirsiniz. Kişisel verileriniz hakkında bilgi için <a href="/kvkk-aydinlatma-metni">KVKK Aydınlatma Metni</a>'ni okuyabilirsiniz.</p>
+</LegalPage>

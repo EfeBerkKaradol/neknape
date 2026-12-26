@@ -43,6 +43,7 @@ const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her 
 
 <script>
   import { pending, postCardHtml } from '@/lib/demo-store';
+  import { scan } from '@/scripts/consent';
   const list = document.querySelector<HTMLElement>('[data-sahadan-list]')!;
   const posts = pending([...list.querySelectorAll<HTMLElement>('[data-id]')].map((li) => li.dataset.id!)).posts;
   if (posts.length) {
@@ -56,6 +57,7 @@ const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her 
       list.append(li);
     }
     [...list.children].sort((a, b) => Number((b as HTMLElement).dataset.t) - Number((a as HTMLElement).dataset.t)).forEach((li) => list.append(li));
+    scan(list);
     list.hidden = false;
     document.querySelector<HTMLElement>('[data-sahadan-empty]')!.hidden = true;
   }
