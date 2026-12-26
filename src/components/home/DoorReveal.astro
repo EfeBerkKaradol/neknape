@@ -19,10 +19,8 @@ const photo = {
 // gölge burada sabit durur, kanat altından kayıp geçer. Satır satır fotoğraftan ölçüldü.
 const lintelShadow =
   'linear-gradient(180deg,rgba(0,0,0,.86) 0%,rgba(0,0,0,.85) 3.3%,rgba(0,0,0,.79) 4.6%,rgba(0,0,0,.76) 6.6%,rgba(0,0,0,.71) 8%,rgba(0,0,0,.69) 10%,rgba(0,0,0,.68) 13.3%,rgba(0,0,0,.66) 16.6%,rgba(0,0,0,.65) 20.5%,rgba(0,0,0,.63) 23.2%,rgba(0,0,0,.54) 23.9%,rgba(0,0,0,.2) 24.5%,rgba(0,0,0,.04) 25.4%,rgba(0,0,0,0) 26.5%)';
-// Sol kasanın kanada düşen gölgesi: o da kanat dokusundan silindi, burada sabit durur.
-// Fotoğrafta ~45 px (kanadın %2,7'si); gölge gökyüzü ışığı aldığı için hafif serin.
-const jambShadow =
-  'linear-gradient(90deg,rgba(16,22,36,.74) 0%,rgba(16,22,36,.72) 2.3%,rgba(16,22,36,.35) 2.75%,rgba(16,22,36,0) 3.2%)';
+// Sol kasanın kanada düşen basamaklı gölgesi fotoğraftan maske olarak çıkarıldı (kapi-kasa-golge.webp,
+// kanadın soldaki 96 px'i); kanat dokusundan silindi, sabit katmanda duruyor.
 const { x, y, w, h } = photo.opening;
 const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
 const box = `left:${pct(x)};top:${pct(y)};width:${pct(w)};height:${pct(h)}`;
@@ -45,10 +43,14 @@ const ledY = 0.2985;
       <div class="door-leaf-clip" style={box} aria-hidden="true">
         <div class="door-leaf" data-door-leaf>
           <img src={photo.leaf} srcset={photo.leafSrcset} sizes="(max-width: 900px) 1030px, 86vw" alt="" class="h-full w-full" decoding="async" />
+          <!-- Lento ve kasa gölgeleri kanadın üstünde ama yerinde sabit: kanat kalkarken bu katman ters yönde
+               kaydırılır, böylece gölge yalnızca kanadın hâlâ durduğu yere düşer, açılan boşluğa düşmez -->
+          <div class="door-leaf-shade" data-door-shade-fixed>
+            <span class="absolute inset-0" style={`background:${lintelShadow}`}></span>
+            <img src="/img/tanitim/kapi-kasa-golge.webp" alt="" class="door-jamb-shadow" decoding="async" />
+          </div>
           <span class="door-leaf-edge"></span>
         </div>
-        <span class="absolute inset-0" style={`background:${lintelShadow}`}></span>
-        <span class="absolute inset-0" style={`background:${jambShadow}`}></span>
       </div>
 
       <!-- 4. Lineer LED: lentonun altında boydan boya ince profil, ışık aşağı, kanadın üstüne -->
@@ -186,9 +188,22 @@ const ledY = 0.2985;
     position: absolute;
     inset: 0;
   }
+  .door-leaf-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .door-jamb-shadow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(96 / 1650 * 100%);
+    height: 100%;
+  }
   /* Katmanlar yalnızca sahne ekrana yakınken ayrı tutulur */
   .door-reveal.is-near .door-stage,
   .door-reveal.is-near .door-leaf,
+  .door-reveal.is-near .door-leaf-shade,
   .door-reveal.is-near .door-intro,
   .door-reveal.is-near [data-door-line],
   .door-reveal.is-near .door-promise-sub {

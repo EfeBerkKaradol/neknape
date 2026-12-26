@@ -230,6 +230,7 @@ function setupDoorReveal() {
   const pin = section.querySelector<HTMLElement>('[data-door-pin]')!;
   const stage = section.querySelector<HTMLElement>('[data-door-stage]')!;
   const leaf = section.querySelector<HTMLElement>('[data-door-leaf]')!;
+  const leafShade = section.querySelector<HTMLElement>('[data-door-shade-fixed]');
   const glow = section.querySelector<HTMLElement>('[data-door-glow]')!;
   const shade = section.querySelector<HTMLElement>('[data-door-shade]')!;
   const dim = section.querySelector<HTMLElement>('[data-door-dim]')!;
@@ -324,6 +325,7 @@ function setupDoorReveal() {
       // 2. kanat rayında kalkar (motor yavaş kalkar, yavaş durur)
       const d = ease(range(p, 0.08, 0.5));
       leaf.style.transform = `translate3d(0, ${-d * 101}%, 0)`;
+      if (leafShade) leafShade.style.transform = `translate3d(0, ${d * 101}%, 0)`; // gölge yerinde kalır
       const e = d > 0.002 && d < 0.999 ? '1' : '0';
       if (e !== edgeOn) leaf.style.setProperty('--edge', (edgeOn = e));
 
