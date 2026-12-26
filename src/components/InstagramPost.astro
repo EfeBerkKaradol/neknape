@@ -7,15 +7,21 @@ interface Props {
   baglanti: string;
   tarih: Date;
   aciklama?: string | null;
+  gorsel?: string | null;
   urun?: { title: string; href: string };
 }
-const { baglanti, tarih, aciklama, urun } = Astro.props;
+const { baglanti, tarih, aciklama, gorsel, urun } = Astro.props;
 const embed = instagramEmbed(baglanti);
 ---
 
 <figure class="ig-post flex flex-col bg-white p-3">
   {
-    embed ? (
+    gorsel ? (
+      <a href={baglanti} target="_blank" rel="noopener" class="ig-img group relative block overflow-hidden" aria-label="Gönderiyi Instagram'da açın">
+        <img src={gorsel} alt={aciklama || 'Instagram gönderisi görseli'} loading="lazy" decoding="async" class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+        <span class="ig-badge"><Icon name="instagram" size={18} class="text-white" /></span>
+      </a>
+    ) : embed ? (
       <iframe src={embed} title={aciklama || 'Instagram gönderisi'} loading="lazy" class="ig-frame w-full" scrolling="no" allowtransparency="true" />
     ) : (
       <a href={baglanti} target="_blank" rel="noopener" class="grid aspect-square place-items-center bg-mist font-semibold">Gönderiyi Instagram'da açın</a>
@@ -42,6 +48,17 @@ const embed = instagramEmbed(baglanti);
   /* Instagram'ın gömme penceresi: üstte hesap satırı, kare görsel, altta beğeni satırı */
   .ig-post {
     container-type: inline-size;
+  }
+  .ig-badge {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 0.55);
   }
   .ig-frame {
     height: calc(100cqw + 190px);

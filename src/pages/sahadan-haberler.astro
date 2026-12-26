@@ -25,7 +25,7 @@ const lead = 'Montaj, bakım ve servis işlerimizden güncel paylaşımlar. Her 
     <ul class="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3" hidden={gonderiler.length === 0} data-sahadan-list>
       {gonderiler.map((g) => (
         <li data-t={g.tarih.getTime()} data-id={g.id}>
-          <InstagramPost baglanti={g.baglanti} tarih={g.tarih} aciklama={g.aciklama} urun={g.urun} />
+          <InstagramPost baglanti={g.baglanti} tarih={g.tarih} aciklama={g.aciklama} gorsel={g.gorsel} urun={g.urun} />
         </li>
       ))}
     </ul>

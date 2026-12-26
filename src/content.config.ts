@@ -71,6 +71,8 @@ const sahadan = defineCollection({
       baglanti: z.string().regex(/instagram\.com\/(p|reel|tv)\//, 'Instagram gönderi bağlantısı olmalı'),
       urun: reference('urunler'),
       aciklama: z.string().nullish(),
+      // Gönderide kullanılan görsel (panelden yüklenir, public/img/sahadan altında). Varsa gömme pencere yerine bu gösterilir.
+      gorsel: z.string().nullish(),
       tarih: z.coerce.date(),
     }),
 });

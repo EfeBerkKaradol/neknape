@@ -95,7 +95,7 @@ const gonderiler = (await getCollection('sahadan', (g) => g.data.urun.id === uru
       <ul class="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3" data-sahadan-list data-urun={urun.id}>
         {gonderiler.map((g) => (
           <li data-t={g.data.tarih.getTime()} data-id={g.id}>
-            <InstagramPost baglanti={g.data.baglanti} tarih={g.data.tarih} aciklama={g.data.aciklama} />
+            <InstagramPost baglanti={g.data.baglanti} tarih={g.data.tarih} aciklama={g.data.aciklama} gorsel={g.data.gorsel} />
           </li>
         ))}
       </ul>

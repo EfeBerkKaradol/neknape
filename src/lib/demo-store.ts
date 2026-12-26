@@ -6,7 +6,7 @@
 // Ek paket yok: GitHub'ın REST API'si tarayıcıdan fetch ile çağrılır.
 import { instagramEmbed, tarihYaz } from './instagram';
 
-export type DemoPost = { id: string; baglanti: string; urun: string; aciklama?: string; tarih: string; gonderildi?: boolean };
+export type DemoPost = { id: string; baglanti: string; urun: string; aciklama?: string; gorsel?: string; tarih: string; gonderildi?: boolean };
 export type DemoLogo = { id: string; ad?: string; logo: string; gonderildi?: boolean };
 export type DemoData = { posts: DemoPost[]; logos: DemoLogo[] };
 
@@ -105,7 +105,7 @@ export async function commitFiles(message: string, add: { path: string; b64: str
 const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 
 export const postYaml = (p: DemoPost) =>
-  [`baglanti: ${q(p.baglanti)}`, `urun: ${q(p.urun)}`, p.aciklama ? `aciklama: ${q(p.aciklama)}` : '', `tarih: ${p.tarih}`].filter(Boolean).join('\n') + '\n';
+  [`baglanti: ${q(p.baglanti)}`, `urun: ${q(p.urun)}`, p.aciklama ? `aciklama: ${q(p.aciklama)}` : '', p.gorsel ? `gorsel: ${q(p.gorsel)}` : '', `tarih: ${p.tarih}`].filter(Boolean).join('\n') + '\n';
 
 export const logoYaml = (ad: string, logo: string) => `ad: ${q(ad)}\nlogo: ${logo}\nsira: 1000\n`;
 
@@ -115,13 +115,16 @@ const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" class="text-brand" aria-hidden="true">${body}</svg>`;
 const ARROW = svg('<path d="M5 12h14M13 6l6 6-6 6"/>');
+const IGW = svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/>').replace('text-brand', 'text-white').replace(/14/g, '18');
 const IG = svg('<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/>');
 
 /** InstagramPost.astro ile aynı görünümde bir gönderi kartı (li içeriği) üretir. */
 export function postCardHtml(p: DemoPost, urun?: { title: string; href: string }) {
   const embed = instagramEmbed(p.baglanti);
   const d = new Date(p.tarih);
-  const media = embed
+  const media = p.gorsel
+    ? `<a href="${esc(p.baglanti)}" target="_blank" rel="noopener" class="ig-img group relative block overflow-hidden" aria-label="Gönderiyi Instagram'da açın"><img src="${esc(p.gorsel)}" alt="${esc(p.aciklama || 'Instagram gönderisi görseli')}" loading="lazy" class="aspect-square w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" /><span class="ig-badge">${IGW}</span></a>`
+    : embed
     ? `<iframe src="${esc(embed)}" title="${esc(p.aciklama || 'Instagram gönderisi')}" loading="lazy" class="ig-frame w-full" scrolling="no"></iframe>`
     : `<a href="${esc(p.baglanti)}" target="_blank" rel="noopener" class="grid aspect-square place-items-center bg-mist font-semibold">Gönderiyi Instagram'da açın</a>`;
   const right = urun

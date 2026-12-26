@@ -118,6 +118,14 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
             <input id="baglanti" name="baglanti" type="url" inputmode="url" required placeholder="https://www.instagram.com/p/..." aria-describedby="baglanti-not" class="field mt-2" />
             <p id="baglanti-not" class="mt-1.5 text-sm text-ink-soft">Instagram'da gönderiyi açın, adres çubuğundaki bağlantıyı kopyalayıp yapıştırın.</p>
 
+            <label for="gorsel" class="mt-5 block font-semibold">Gönderinin görseli <span class="font-normal text-ink-soft">(isteğe bağlı)</span></label>
+            <input id="gorsel" name="gorsel" type="file" accept="image/png,image/jpeg,image/webp,image/heic,image/heif" aria-describedby="gorsel-not" class="field mt-2 file:mr-4 file:border-0 file:bg-mist file:px-3 file:py-1.5 file:font-semibold" data-gorsel />
+            <p id="gorsel-not" class="mt-1.5 text-sm text-ink-soft">Gönderide paylaştığınız fotoğraf. JPG, PNG ya da WebP. Büyük fotoğraflar otomatik küçültülür. Eklerseniz sitede bu görsel gösterilir.</p>
+            <div class="mt-3 hidden items-center gap-4" data-gorsel-preview>
+              <img alt="Seçilen görselin önizlemesi" class="size-24 object-cover" />
+              <button type="button" class="text-sm font-semibold text-ink-soft hover:text-brand" data-gorsel-clear>Görseli kaldır</button>
+            </div>
+
             <label for="kategori" class="mt-5 block font-semibold">Kategori</label>
             <select id="kategori" name="kategori" required class="field mt-2" data-kategori>
               <option value="">Kategori seçin</option>
@@ -145,10 +153,13 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
             <ul class="mt-6 divide-y divide-black/[0.07]" data-post-list>
               {
                 yayindakiGonderiler.map((g) => (
-                  <li class="flex items-center justify-between gap-4 py-4" data-t={g.data.tarih.getTime()} data-built={g.id} data-paths={`src/content/sahadan/${g.id}.yml`}>
+                  <li class="flex items-center justify-between gap-4 py-4" data-t={g.data.tarih.getTime()} data-built={g.id} data-paths={[`src/content/sahadan/${g.id}.yml`, g.data.gorsel?.startsWith('/img/sahadan/') ? `public${g.data.gorsel}` : ''].filter(Boolean).join(',')}>
+                    <span class="flex min-w-0 items-center gap-3">
+                    {g.data.gorsel && <img src={g.data.gorsel} alt="" loading="lazy" class="size-12 shrink-0 object-cover" />}
                     <span class="min-w-0">
                       <a href={g.data.baglanti} target="_blank" rel="noopener" class="block truncate font-semibold hover:text-brand">{g.data.aciklama || g.data.baglanti}</a>
                       <span class="text-sm text-ink-soft">{urunAdi[g.data.urun.id] ?? g.data.urun.id} · {tarihYaz(g.data.tarih)}</span>
+                    </span>
                     </span>
                     <span class="flex shrink-0 items-center gap-4 text-sm text-ink-soft">Sitede yayında<button type="button" class="font-semibold hover:text-brand" hidden data-del aria-label="Gönderiyi siteden sil">Sil</button></span>
                   </li>
@@ -379,9 +390,19 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
           const meta = document.createElement('span');
           meta.className = 'text-sm text-ink-soft';
           meta.textContent = `${urunAdi.get(p.urun) ?? p.urun} · ${tarihYaz(new Date(p.tarih))}`;
+          const text = document.createElement('span');
+          text.className = 'min-w-0';
+          text.append(a, meta);
           const left = document.createElement('span');
-          left.className = 'min-w-0';
-          left.append(a, meta);
+          left.className = 'flex min-w-0 items-center gap-3';
+          if (p.gorsel) {
+            const th = document.createElement('img');
+            th.src = p.gorsel;
+            th.alt = '';
+            th.className = 'size-12 shrink-0 object-cover';
+            left.append(th);
+          }
+          left.append(text);
           const right = document.createElement('span');
           right.className = 'flex shrink-0 items-center gap-4 text-sm text-ink-soft';
           right.textContent = durum(p.gonderildi);
@@ -482,6 +503,57 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
         urun.disabled = !g;
       });
       const postMsg = $('[data-post-msg]');
+
+      /* Gönderi görseli: en fazla 1080 piksele küçültülüp WebP'ye çevrilir */
+      const gorselInput = $<HTMLInputElement>('[data-gorsel]');
+      const gorselPrev = $('[data-gorsel-preview]');
+      let gorselData = '';
+      const toWebp = (f: File) =>
+        new Promise<string>((resolve, reject) => {
+          const url = URL.createObjectURL(f);
+          const img = new Image();
+          img.onload = () => {
+            const s = Math.min(1, 1080 / Math.max(img.naturalWidth, img.naturalHeight));
+            const c = document.createElement('canvas');
+            c.width = Math.round(img.naturalWidth * s);
+            c.height = Math.round(img.naturalHeight * s);
+            const ctx = c.getContext('2d')!;
+            ctx.imageSmoothingQuality = 'high';
+            ctx.drawImage(img, 0, 0, c.width, c.height);
+            URL.revokeObjectURL(url);
+            let out = c.toDataURL('image/webp', 0.8);
+            if (!out.startsWith('data:image/webp')) out = c.toDataURL('image/jpeg', 0.82);
+            resolve(out);
+          };
+          img.onerror = () => {
+            URL.revokeObjectURL(url);
+            reject(new Error('Görsel okunamadı'));
+          };
+          img.src = url;
+        });
+      const showGorsel = () => {
+        gorselPrev.classList.toggle('hidden', !gorselData);
+        gorselPrev.classList.toggle('flex', !!gorselData);
+        gorselPrev.querySelector('img')!.src = gorselData;
+      };
+      gorselInput.addEventListener('change', async () => {
+        const f = gorselInput.files?.[0];
+        gorselData = '';
+        if (f) {
+          try {
+            gorselData = await toWebp(f);
+          } catch {
+            gorselInput.value = '';
+            invalid(gorselInput, 'Bu görsel açılamadı. JPG, PNG ya da WebP bir dosya seçin.');
+          }
+        }
+        showGorsel();
+      });
+      $('[data-gorsel-clear]').addEventListener('click', () => {
+        gorselData = '';
+        gorselInput.value = '';
+        showGorsel();
+      });
       const invalid = (el: HTMLElement, msg: string) => {
         el.setAttribute('aria-invalid', 'true');
         el.focus();
@@ -501,12 +573,23 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
         const t = new Date(`${gun}T${new Date().toTimeString().slice(0, 8)}`);
         const post: DemoPost = { id: newId(), baglanti, urun: urun.value, aciklama: String(f.get('aciklama') || '').trim() || undefined, tarih: t.toISOString() };
 
+        if (gorselData) post.gorsel = gorselData;
+
         if (connected()) {
           postBtn.disabled = true;
           postMsg.className = 'mt-4 min-h-6 text-sm text-ink-soft';
           postMsg.textContent = 'Siteye kaydediliyor…';
           try {
-            await commitFiles(`Panel: Instagram gönderisi eklendi (${urunAdi.get(post.urun) ?? post.urun})`, [{ path: `src/content/sahadan/${post.id}.yml`, b64: textB64(postYaml(post)) }]);
+            const files = [];
+            let yaml = postYaml(post);
+            if (gorselData) {
+              const ext = gorselData.startsWith('data:image/webp') ? 'webp' : 'jpg';
+              const yol = `/img/sahadan/${post.id}.${ext}`;
+              files.push({ path: `public${yol}`, b64: gorselData.split(',')[1] });
+              yaml = postYaml({ ...post, gorsel: yol });
+            }
+            files.push({ path: `src/content/sahadan/${post.id}.yml`, b64: textB64(yaml) });
+            await commitFiles(`Panel: Instagram gönderisi eklendi (${urunAdi.get(post.urun) ?? post.urun})`, files);
             post.gonderildi = true;
           } catch (err) {
             postBtn.disabled = false;
@@ -516,9 +599,17 @@ const HASH = 'a665a45920422f9d417e4867efdc4fb8a04a1f3fff1fa07e998e86f7f7a27ae3';
         }
         const d = load();
         d.posts.push(post);
-        save(d);
+        try {
+          save(d);
+        } catch {
+          // Tarayıcı deposu doldu: görseli bu tarayıcıda tutmadan kaydet
+          d.posts[d.posts.length - 1] = { ...post, gorsel: undefined };
+          save(d);
+        }
         render();
         postForm.reset();
+        gorselData = '';
+        showGorsel();
         tarih.value = today();
         urun.innerHTML = '<option value="">Önce kategori seçin</option>';
         urun.disabled = true;
