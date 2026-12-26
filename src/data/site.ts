@@ -16,7 +16,7 @@ export const site = {
   whatsappText: 'Merhaba, web sitenizden yazıyorum. Kapı sistemleri hakkında bilgi almak istiyorum.',
   // İletişim formu Web3Forms ile doğrudan e-postaya gider (bilgi@neknape.com.tr). Anahtar web3forms.com'da bu
   // adres girilerek ücretsiz alınır; herkese açık olması sorun değildir. Boşsa form e-posta uygulamasını açar.
-  formKey: '',
+  formKey: '4094ac73-870d-42a4-b09f-469ed0127c58',
   address: {
     street: 'Serhat Mah. 1123. Cad. No: 3/S',
     district: 'Yenimahalle',
